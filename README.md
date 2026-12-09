@@ -59,4 +59,4 @@ Progress is saved in the browser's local storage, separately for each device and
 
 ## Credits
 
-Designed by Adroken for his kids. Built with Claude.
+Designed by Joseph for his kids. Built with Claude.

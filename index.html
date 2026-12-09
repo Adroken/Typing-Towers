@@ -687,12 +687,12 @@ function renderTower(){if(tw){$('#tlist').hidden=true;$('#trun').hidden=false;lo
 function msg(t){tw.log.push(t);$('#tmsg').innerHTML=tw.log.slice(-2).map(esc).join('<br>')}
 const act=h=>{$('#tact').innerHTML=h};
 function startFloor(t,f,carry){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t],boss=f===2,mel=boss?T.els[0]:rnd(T.els);
- const ML=[1,3,5,7,9][t]+f+(boss?1:0),FAC=Math.min(1.5,Math.max(.8,1+.06*(ML-c.lv))),HT=[[4,4.5,6.2],[5,5.5,8.5],[5.5,6,9.2],[6,6.5,9.8],[6.5,7,10.2]][t][f]*(1+(c.lv>=6?.3:0)+(c.lv>=8?.25:0)),PCT=[.13,.17,.19,.2,.21][t]*(boss?(t?1.15:1):1);
+ const W=Math.max(T.w,p.spd||0),ti=Math.max(t,(W-10)/5),tE=Math.min(4,Math.round(ti)),over=Math.max(0,ti-4),ML=Math.round(1+2*ti)+f+(boss?1:0),MLc=Math.min(ML,c.lv+2),FAC=Math.min(1.15,Math.max(.8,1+.06*(MLc-c.lv))),FACD=Math.min(1.06,Math.max(.8,1+.03*(MLc-c.lv))),HT=[[4,4.5,6.2],[5,5.5,8.5],[5.5,6,9.2],[6,6.5,9.8],[6.5,7,10.2]][tE][f]*(1+(c.lv>=6?.3:0)+(c.lv>=8?.25:0)),PCT=[.13,.17,.19,.2,.21][tE]*(boss?(tE?1.15:1):1);
  let mn=makeName('abcdefghijklmnopqrstuvwxyz',false,boss);mn=fixQ(rnd([...ELS[mel].l]).toUpperCase()+mn.slice(1),[...'abcdefghijklmnopqrstuvwxyz']);
- tw={t,f,boss,c,st,w:Math.max(T.w,p.spd||0),el:elsOf(c)[0],els:elsOf(c),voc:p.vocab||0,phase:'ready',log:[],cd:[0,0,0,0,0],dealt:0,
-  pet:{hp:Math.max(1,Math.round(st.hp*(carry??1))),max:st.hp,sh:0,burnT:0,crack:0},entry:carry??1,mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FAC)),intent:'attack',burn:0,burnT:0,soak:false},
+ tw={t,f,boss,c,st,tE,w:W,el:elsOf(c)[0],els:elsOf(c),voc:p.vocab||0,phase:'ready',log:[],cd:[0,0,0,0,0],dealt:0,
+  pet:{hp:Math.max(1,Math.round(st.hp*(carry??1))),max:st.hp,sh:0,burnT:0,crack:0},entry:carry??1,mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FACD)),intent:'attack',burn:0,burnT:0,soak:false},
   ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0,imm:{},ftx:[],cs:null,camY:null,doorA:0};
- tw.text=desc(t,f,capsOK(p),tw.voc,eyesOf(tw.mon.s));tw.fails=(p.tf||{})[t+'-'+f]||0;tw.coach=t===0||tw.fails>=2;tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm`:''}`;
+ tw.text=desc(t,f,capsOK(p),tw.voc,eyesOf(tw.mon.s));tw.fails=(p.tf||{})[t+'-'+f]||0;tw.coach=(t===0&&tE===0)||tw.fails>=2;tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm, monster level ${ML}`:''}`;
  $('#tyt').textContent=tw.text;$('#tyb').style.width='100%';$('#tyh').textContent='';$('#tmsg').textContent='';$('#tint').hidden=true;
  msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). ${tw.coach&&t>0?`This floor has been tough, so tips are on until you beat it. `:''}A clean, finished description restores a little health. Mistakes or running out of time cost health.${carry!=null&&carry<1?` ${c.n} has ${Math.round(st.hp*carry)} of ${st.hp} health from the last floor.`:''}`);
  act('<div class="rowb" style="justify-content:start;margin-top:12px"><button class="btn go" data-act="tgo">Start (or press Space)</button></div>');hp()}
@@ -704,9 +704,9 @@ function goDesc(){const T=TOWERS[tw.t];tw.phase='desc';act('');audio();
 const INT={attack:['is getting ready to use {n}.','Hit it before the bar runs out!'],big:['is winding up {n}!','A big hit is coming. A shield will soften it.'],ult:['is charging its ultimate, {n}!','Hit it hard before the bar runs out to interrupt it!'],heavy:['is rearing up to SLAM you!','Cast a shield before the bar runs out! (A shield lasts until something hits you.)'],dizzy:['is dizzy and wobbling!','Quick, type your ultimate before it recovers!'],guard:['is hiding inside a hard shell.','Attacks bounce off right now. Heal up or shield instead.'],heal:['is glowing and trying to heal itself.','Hit it hard before the bar runs out to stop the heal!']};
 function has(k){return spells(tw.c).some(m=>m.k===k&&tw.c.lv>=m.lv)}
 function atbFor(it){const sp=spells(tw.c),ok=i=>tw.c.lv>=sp[i].lv,pick=(...ix)=>sp[ix.find(ok)??0],i=INT[it]||INT.attack,coach=tw.coach,
-  words=(i[0]+' '+(coach?i[1]:'')).split(/\s+/).length+2,read=words/2.5,react=1,
+  words=(i[0]+' '+(coach?i[1]:'')).split(/\s+/).length+2,read=words/2.5/Math.max(1,Math.pow(tw.w/30,.8)),react=2.2,
   need={attack:pick(0),big:pick(1,2,0),ult:pick(3,0),heavy:pick(1,0),dizzy:pick(4,3,0),guard:pick(2,1,0),heal:pick(3,0)}[it]||pick(0),
-  type=need.text.length/5/tw.w*60*1.25*(it==='ult'?1.6:1)*(tw.t===0?1.2:1)*(tw.boss?.95:1);return read+react+type}
+  type=need.text.length/5/tw.w*60*1.25*(it==='ult'?1.6:1)*(tw.tE===0?1.2:1)*(tw.boss?.95:1);return read+react+type}
 const STAT=[{el:'fire',blk:'BURN BLOCKED',p:.35,tag:'BURNING!',past:'burning',col:'#ff8a3d',f:520,go:(M,st)=>{M.burnT=3;M.burn=Math.max(1,Math.round(st.atk*.3))}},
  {el:'water',blk:'SOAK BLOCKED',p:.25,tag:'SOAKED!',past:'soaked',col:'#5ab4ff',f:440,go:M=>{M.soak=true}},
  {el:'storm',blk:'SHOCK BLOCKED',p:.22,tag:'SHOCKED!',past:'shocked',col:'#ffe14d',f:990,go:M=>{M.intent='dizzy';M.zap=.8;setAtb()}},
@@ -778,7 +778,7 @@ function landHit(it,x,nm){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.
  msg(ps.join(', ')+'.');hp();
  if(P.hp<=0){tw.phase='end';tw.ty=null;$('#tyh').innerHTML='';return setTimeout(lose,500)}
  if(M.hp<=0){tw.phase='end';return setTimeout(win,500)}}
-function nextIntent(prev){if(prev==='heavy')return'dizzy';const M=tw.mon,t=tw.t,f=tw.f,canU=(tw.boss||t>=3)&&prev!=='ult';
+function nextIntent(prev){if(prev==='heavy')return'dizzy';const M=tw.mon,t=tw.tE,f=tw.f,canU=(tw.boss||t>=3)&&prev!=='ult';
  const w=[['attack',46],['heavy',tw.boss?18:10+t*2],['big',prev!=='big'?((t||f)?16:6):0],['ult',canU&&M.hp<M.max*.85?(tw.boss?12:6):0],['guard',prev!=='guard'&&(t||f)?12:0],['heal',prev!=='heal'&&((tw.boss&&M.hp<M.max*.7)||(t>=2&&M.hp<M.max*.5))?14:0]];
  let r=Math.random()*w.reduce((a,x)=>a+x[1],0);for(const[k,v]of w){if((r-=v)<0)return k}return'attack'}
 function win(){if(!tw)return;tw.ty=null;tw.anim=null;tw.manim=null;tw.phase='end';const p=cur(),T=TOWERS[tw.t],xp=Math.round(40*(tw.t+1)*(tw.boss?2:1)*VXP[tw.voc]*tw.w/T.w),last=tw.f===2;p.tw[tw.t]=Math.max(p.tw[tw.t]||0,tw.f+1);if(p.tf)delete p.tf[tw.t+'-'+tw.f];if(last){p.tws=p.tws||{};p.tws[tw.t]=Math.max(p.tws[tw.t]||0,tw.w)}gainXP(xp);save();

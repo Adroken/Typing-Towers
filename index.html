@@ -673,7 +673,7 @@ const tro=new ResizeObserver(()=>{const r=tcv.getBoundingClientRect(),d=devicePi
 function renderTower(){if(tw){$('#tlist').hidden=true;$('#trun').hidden=false;loop();return}
  $('#tlist').hidden=false;$('#trun').hidden=true;const p=cur()||addPlayer(''),c=partner(p),el=elOf(c.n);p.tw=p.tw||{};p.vocab=p.vocab||0;save();const st=stat(c),sp=spells(c);
  creatureCanvas($('#pcv'),c);
- $('#pinfo').innerHTML=`<small class="note">Your partner</small><h3 style="font-family:'Atkinson Hyperlegible Mono',monospace;word-break:break-all">${esc(c.n)} ${chips(c)}</h3><p style="margin:4px 0">Level <b>${c.lv}</b>${c.lv<10?` · ${c.xp} of ${need(c.lv)} XP`:' · max level'}</p><div class="xpb"><i style="width:${c.lv<10?c.xp/need(c.lv)*100:100}%"></i></div><p class="note" style="margin:0">Health ${st.hp} · Attack ${st.atk} · Defense ${st.def}<br>${elsOf(c).map(e=>`<b>${ELS[e].nm} power:</b> ${ELS[e].pas}`).join('<br>')}</p>`;
+ $('#pinfo').innerHTML=`<small class="note">Your partner</small><h3 style="font-family:'Atkinson Hyperlegible Mono',monospace;word-break:break-all">${esc(c.n)} ${chips(c)}</h3><p style="margin:4px 0">Level <b>${c.lv}</b>${c.lv<10?` · ${c.xp} of ${need(c.lv)} XP`:' · max level'}</p><div class="xpb"><i style="width:${c.lv<10?c.xp/need(c.lv)*100:100}%"></i></div><p class="note" style="margin:0">Health ${st.hp} · Attack ${st.atk} · Defense ${st.def}<br>${elsOf(c).map((e,k)=>`<b>${ELS[e].nm} power${k?' (half strength)':''}:</b> ${ELS[e].pas}`).join('<br>')}</p>`;
  $('#pmoves').innerHTML=sp.map(m=>`<div class="mv${c.lv<m.lv?' lock':''}"><b>${esc(m.name)}<br><small class="note">${KIND[m.k]}${m.cd?`, rests for ${m.cd} monster move${m.cd>1?'s':''}`:''}</small></b><code>${c.lv<m.lv?'Unlocks at level '+m.lv:esc(m.text)}</code></div>`).join('');
  $('#tvoc').innerHTML=VOC.map((v,i)=>`<button class="pc" data-voc="${i}" aria-pressed="${p.vocab===i}">${v}${i?` (×${VXP[i]} XP)`:''}</button>`).join('');
  const allDone=TOWERS.every((_,i)=>(p.tw[i]||0)>=3),sp2=TOWERS.filter((T,i)=>(p.tw[i]||0)>=3&&T.w>10).map(T=>T.w);
@@ -723,34 +723,34 @@ function showCards(){if(!tw||tw.phase!=='fight'||tw.ty)return;say('Type a spell!
   return `<button class="mb${cd?' cool':''}" data-move="${i}"${cd?' disabled':''}><b>${esc(m.name)} <small>${KIND[m.k]}</small></b><code>${cd?esc(m.text):`<span class="fl">${esc(m.text[0])}</span>${esc(m.text.slice(1))}`}</code>${cd?`<small>Resting: ready after ${cd} more monster move${cd>1?'s':''}</small>`:''}</button>`}).join('')+'</div>')}
 function cast(i,typed){const m=spells(tw.c)[i];if(!m||tw.c.lv<m.lv||tw.cd[i]||tw.phase!=='fight'||tw.ty)return;tw.cd[i]=m.cd;act('');
  typer(m.text,Infinity,q=>resolve(m,q));if(typed){tw.ty.ci=1;tw.ty.ok=1;gainXP(1);renderTy()}}
-const hz=e=>tw.els.includes(e),atkEff=()=>Math.max(...tw.els.map(e=>eff(e,tw.mon.el))),defEff=()=>tw.els.reduce((a,e)=>a*eff(tw.mon.el,e),1);
+const hz=e=>tw.els.includes(e),hs=e=>!tw.els.includes(e)?0:tw.els[0]===e?1:.5,atkEff=()=>Math.max(...tw.els.map(e=>eff(e,tw.mon.el))),defEff=()=>tw.els.reduce((a,e)=>a*eff(tw.mon.el,e),1);
 function resolve(m,q){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,st=tw.st,ps=[];
  if(m.k==='atk'||m.k==='ult'){let mult=m.m*q*(.9+Math.random()*.2)*atkEff(),intr=false;
   if(M.intent==='guard')mult*=.4;if(M.intent==='dizzy')mult*=1.5;if(m.k==='ult'&&M.intent!=='dizzy'){mult*=.35;intr=true}
-  const crit=hz('shadow')&&Math.random()<.3;if(crit)mult*=1.8;if(M.crack>0){mult*=1.15;M.crack--}
+  const crit=Math.random()<.3*hs('shadow');if(crit)mult*=1.8;if(M.crack>0){mult*=1.15;M.crack--}
   const d=q>0?Math.max(1,Math.round(st.atk*mult)):0,e=atkEff();M.hp=Math.max(0,M.hp-d);tw.dealt+=d;if(d)tw.hitM=.45;
   ps.push(d?`${m.name} hits for ${d}`:`${m.name} missed`);
   if(intr)ps.push(`but ${M.n} interrupts it! Ultimates only work at full power while it is dizzy`);
   if(crit&&d)ps.push('critical hit');if(d&&e>1)ps.push("super effective");if(d&&e<1)ps.push("not very effective");
   if(d&&M.intent==='guard')ps.push('the shell blocks most of it');
   if(crit&&d)floatT('CRITICAL!','#b9a8ff');
-  if(d&&hz('leaf')){const a=Math.min(P.max-P.hp,Math.round(d*.25));if(a){P.hp+=a;ps.push(`drained ${a} health`)}}
+  if(d&&hz('leaf')){const a=Math.min(P.max-P.hp,Math.round(d*.25*hs('leaf')));if(a){P.hp+=a;ps.push(`drained ${a} health`)}}
   if(d&&M.hp>0){const boost=q*(m.k==='ult'?1.6:m.m>1?1.25:1);
    for(const S of STAT){if(!hz(S.el))continue;
     if(M.el===S.el){if(!tw.imm[S.el]){tw.imm[S.el]=1;floatT('IMMUNE','#c9cde0');ps.push(`${ELS[S.el].nm} monsters can't be ${S.past}`)}continue}
     if(S.el==='storm'&&(M.intent==='dizzy'||M.intent==='heavy'))continue;
-    if(Math.random()<S.p*boost){S.go(M,st);floatT(S.tag,S.col);ps.push(`${M.n} is ${S.past}`);beep(S.f,.18,'triangle',.05)}}}
+    if(Math.random()<S.p*boost*hs(S.el)){S.go(M,st);floatT(S.tag,S.col);ps.push(`${M.n} is ${S.past}`);beep(S.f,.18,'triangle',.05)}}}
   beep(d?(m.k==='ult'&&!intr?1200:700):200,.15,'triangle')}
- else if(m.k==='heal'){const a=Math.min(P.max-P.hp,Math.round(P.max*.35*q*(hz('water')?1.5:1)*(hz('spirit')?1.25:1)));P.hp+=a;ps.push(`${tw.c.n} heals ${a} health`);beep(880,.2,'sine')}
- else{P.sh=Math.max(P.sh,Math.min(.95,(hz('stone')?.9:.75)*q));ps.push(`${tw.c.n} is shielded and will block ${Math.round(P.sh*100)}% of the next hit`);if(hz('spirit')){const a=Math.min(P.max-P.hp,Math.round(P.max*.1));P.hp+=a;if(a)ps.push(`and heals ${a}`)}beep(600,.2,'sine')}
+ else if(m.k==='heal'){const a=Math.min(P.max-P.hp,Math.round(P.max*.35*q*(1+.5*hs('water'))*(1+.25*hs('spirit'))));P.hp+=a;ps.push(`${tw.c.n} heals ${a} health`);beep(880,.2,'sine')}
+ else{P.sh=Math.max(P.sh,Math.min(.95,(.75+.15*hs('stone'))*q));ps.push(`${tw.c.n} is shielded and will block ${Math.round(P.sh*100)}% of the next hit`);if(hz('spirit')){const a=Math.min(P.max-P.hp,Math.round(P.max*.1*hs('spirit')));P.hp+=a;if(a)ps.push(`and heals ${a}`)}beep(600,.2,'sine')}
  msg(ps.join(', ')+` (${Math.round(q*100)}% spell power).`);hp();
  if(M.hp<=0){tw.phase='end';return setTimeout(win,500)}
  showCards()}
 function enemy(){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,ps=[],it=M.intent;let d=0;
  if(M.burnT>0){M.hp=Math.max(0,M.hp-M.burn);M.burnT--;ps.push(`${M.n} takes ${M.burn} burn damage`)}
  if(M.hp<=0){msg(ps.join(', ')+'.');hp();tw.phase='end';return setTimeout(win,500)}
- const hit=x=>{let v=Math.max(1,Math.round(M.atk*x*(.85+Math.random()*.3)*defEff()*(hz('stone')?.85:1)));if(M.soak){v=Math.round(v*.85);M.soak=false}
-  if(P.sh){const b=Math.round(v*P.sh);v-=b;if(hz('stone')&&b){const r=Math.max(1,Math.round(b*.3));M.hp=Math.max(0,M.hp-r);ps.push(`the stone shield bounces ${r} back`)}ps.push(`the shield blocked ${b}`);P.sh=0}return v};
+ const hit=x=>{let v=Math.max(1,Math.round(M.atk*x*(.85+Math.random()*.3)*defEff()*(1-.15*hs('stone'))));if(M.soak){v=Math.round(v*.85);M.soak=false}
+  if(P.sh){const b=Math.round(v*P.sh);v-=b;if(hz('stone')&&b){const r=Math.max(1,Math.round(b*.3*hs('stone')));M.hp=Math.max(0,M.hp-r);ps.push(`the stone shield bounces ${r} back`)}ps.push(`the shield blocked ${b}`);P.sh=0}return v};
  if(it==='attack'){d=hit(1);ps.unshift(`${M.n} attacks for ${d}`)}
  else if(it==='heavy'){d=hit(2.6);ps.unshift(`${M.n} SLAMS for ${d}`)}
  else if(it==='guard'){d=hit(.5);ps.unshift(`${M.n} pokes out of its shell for ${d}`)}
@@ -758,7 +758,7 @@ function enemy(){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,ps=[]
  else if(it==='dizzy')ps.unshift(`${M.n} shakes off the dizziness`);
  else if(it==='heal'){if(tw.dealt>=M.max*.12)ps.unshift(`You stopped ${M.n}'s heal`);else{const a=Math.min(M.max-M.hp,Math.round(M.max*.2));M.hp+=a;ps.unshift(`${M.n} heals ${a} health`)}}
  P.hp=Math.max(0,P.hp-d);if(d){tw.hitP=.45;beep(it==='heavy'?100:150,.25,'sawtooth',.05)}
- if(P.hp>0&&hz('spirit')){const a=Math.min(P.max-P.hp,Math.round(P.max*.04));if(a){P.hp+=a;ps.push(`spirit power restores ${a}`)}}
+ if(P.hp>0&&hz('spirit')){const a=Math.min(P.max-P.hp,Math.round(P.max*.04*hs('spirit')));if(a){P.hp+=a;ps.push(`spirit power restores ${a}`)}}
  msg(ps.join(', ')+'.');
  if(M.hp<=0){tw.phase='end';hp();return setTimeout(win,500)}
  if(P.hp<=0){tw.phase='end';tw.ty=null;$('#tyh').innerHTML='';hp();return setTimeout(lose,500)}
@@ -827,7 +827,7 @@ function renderDetail(p,b){const d=$('#bdet');if(!p||!b.length){d.hidden=true;re
  d.hidden=false;d.innerHTML=`<canvas id="bdc"></canvas><h3>${esc(x.n)}</h3><div>${x.dm?'<span class="dgem">◆ Diamond</span> ':x.r?'<b style="color:#c99400">Gold</b> ':''}${chips(x)}${x.n===p.partner?' <span class="note">· your partner</span>':''}</div>
  <p>Level <b>${lv}</b>${lv<10?` · ${x.xp||0} of ${need(lv)} XP`:' · max level'}</p><div class="xpb"><i style="width:${lv<10?(x.xp||0)/need(lv)*100:100}%"></i></div>
  <p class="note">Health ${s.hp} · Attack ${s.atk} · Defense ${s.def}</p>
- ${els.map(e=>`<p><b>${ELS[e].nm} power:</b> ${ELS[e].pas}</p>`).join('')}
+ ${els.map((e,k)=>`<p><b>${ELS[e].nm} power${k?' (half strength)':''}:</b> ${ELS[e].pas}</p>`).join('')}
  <p class="note">Strong against ${[...new Set(beats)].map(chip).join(' ')}${weak.length?` · weak against ${weak.map(chip).join(' ')}`:''}</p>
  <h4>Moves</h4>${spells(x).map((m,i)=>{const lk=lv<m.lv;return `<div class="dm${lk?' lock':''}"><b>${esc(m.name)} <small>${KIND[m.k]}${lk?` · unlocks at level ${m.lv}`:''}</small></b><small>${SLOT[i][1]}${m.cd?` Rests for ${m.cd} monster move${m.cd>1?'s':''}.`:''}</small><small>Uses: ${SLOT[i][0]} · ${m.text.length} keys</small><code>${esc(m.text)}</code></div>`}).join('')}`;
  creatureCanvas($('#bdc'),x)}
@@ -840,7 +840,7 @@ function renderBook(){const p=cur(),b=p?p.book:[];if(p&&b.length&&!b.some(x=>x.n
  const pow=x=>{const s=stat(x);return s.hp+s.atk*3+s.def*2},q=F.q.trim().toLowerCase();
  let list=b.map((x,i)=>({x,i})).filter(({x})=>(F.el==='all'||elsOf(x).includes(F.el))&&(!F.fav||x.fav)&&(!F.rare||x.r)&&(!F.dia||x.dm)&&(!F.tr||(x.lv||1)>1)&&(!q||x.n.toLowerCase().includes(q)));
  const so={new:(a,c)=>a.i-c.i,lv:(a,c)=>((c.x.lv||1)-(a.x.lv||1))||((c.x.xp||0)-(a.x.xp||0)),pow:(a,c)=>pow(c.x)-pow(a.x),len:(a,c)=>c.x.n.length-a.x.n.length,c:(a,c)=>c.x.c-a.x.c,az:(a,c)=>a.x.n.localeCompare(c.x.n)}[F.sort];list.sort(so);
- $('#bs').textContent=b.length?`${b.length} kind${b.length===1?'':'s'} of creature found${list.length<b.length?`, showing ${list.length}`:''}. Gold cards are rare. Diamond cards are even rarer and have two elements. Tap ★ to make a favorite. Your partner and starred creatures can't be released.`:'No creatures yet. Pass a lesson or play Creature Catch to find your first one.';
+ $('#bs').textContent=b.length?`${b.length} kind${b.length===1?'':'s'} of creature found${list.length<b.length?`, showing ${list.length}`:''}. Gold cards are rare. Diamond cards are even rarer and have two elements: the first letter's element at full power, the second at half. Tap ★ to make a favorite. Your partner and starred creatures can't be released.`:'No creatures yet. Pass a lesson or play Creature Catch to find your first one.';
  $('#book').innerHTML=list.length?list.map(({x,i})=>{const s=stat(x),pt=x.n===p.partner;return `<div class="cc${x.dm?' dia':x.r?' rare':''}${pt?' ptn':''}${x.n===bSel?' sel':''}" data-sel="${i}"><button class="fv" data-fav="${i}" aria-pressed="${!!x.fav}" aria-label="Favorite ${esc(x.n)}">★</button><canvas data-i="${i}"></canvas><b>${esc(x.n)}</b>${x.dm?'<small class="dgem">◆ Diamond</small><br>':''}${chips(x)}<br><small><b style="font:inherit;display:inline">Level ${s.lv}</b>${s.lv<10&&x.xp?` · ${x.xp}/${need(s.lv)} XP`:''}<br><span class="nw">HP ${s.hp}</span> · <span class="nw">ATK ${s.atk}</span> · <span class="nw">DEF ${s.def}</span></small>${relI===i?`<div class="cbr"><span>Release ${esc(x.n)} back into the wild?</span><button class="btn warn" data-relyes="${i}">Yes, release</button><button class="btn" data-relno="1">Keep</button></div>`:`<div class="cbr"><button class="btn${pt?' go':''}" data-partner="${i}">${pt?'Partner':'Make partner'}</button><button class="btn rel" data-rel="${i}"${pt||x.fav?` disabled title="${pt?'Your partner':'Starred creatures'} can't be released"`:''}>Release</button></div>`}</div>`}).join(''):(b.length?'<p class="note">No creatures match these filters.</p>':'');
  $$('#book canvas').forEach(cv=>creatureCanvas(cv,b[+cv.dataset.i]));renderDetail(p,b)}
 function renderProgress(){const p=cur();$('#pt').textContent=p?`${p.name}'s progress`:'Progress';
@@ -903,7 +903,7 @@ $('#oTap').addEventListener('change',e=>{S.set.tap=e.target.value;save();tapUI()
 $('#oAll').addEventListener('change',e=>{const p=cur();if(p){p.all=e.target.checked;save()}});
 window.addEventListener('blur',()=>{if(view==='lesson'&&run&&run.started&&!run.done)$('#paused').hidden=false;if(view==='catch'&&game&&game.live&&!game.paused)togglePause();if(view==='tower'&&tw&&(tw.ty||tw.phase==='fight')){tw.paused=true;$('#tpause').hidden=false}});
 $('#tchart').innerHTML=`<p>A creature's element comes from the first letter of its name. The element sets its color, its special power, and who it is strong against.</p><ul>${Object.keys(ELS).map(k=>`<li>${chip(k)} letters <b>${ELS[k].l.toUpperCase().split('').join(' ')}</b>: beats ${chip(ELS[k].beats)}. ${ELS[k].pas}</li>`).join('')}</ul>
-<p><b>Super effective</b> hits do 50% more damage, and weak hits do a third less. Longer names have higher stats.</p>
+<p><b>Super effective</b> hits do 50% more damage, and weak hits do a third less. Longer names have higher stats.</p><p><b>Diamond creatures</b> have two elements. The element of the name's first letter works at full power, and the second element works at half power. Attacks use whichever element hits harder.</p>
 <p><b>Watch the monster.</b> A bar under the warning drains as time runs out. When it empties, the monster acts, ready or not, so type fast and type right. It shows what it is about to do:</p><ul><li><b>Gathering power</b>: next it SLAMS. Shield before the slam bar runs out.</li><li><b>Dizzy</b>: comes after a slam (Storm attacks can cause it too). It takes extra damage, and it is the only time an ultimate is not interrupted.</li><li><b>Hard shell</b>: attacks do much less damage. A good time to heal.</li><li><b>Glowing</b>: it is about to heal. Hit it hard to interrupt.</li></ul>
 <p>To cast, just start typing a spell: every ready spell's first key flashes. You can cast as many spells as you can type before the monster acts. Spell power depends on accuracy. Big spells rest for a few monster moves after you use them. In the Mossy Tower a coach tells you what to do. Higher towers only show what the monster is doing, so you have to plan for yourself.</p>`;
 show('home');

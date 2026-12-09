@@ -691,7 +691,7 @@ function startFloor(t,f,carry){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t]
  let mn=makeName('abcdefghijklmnopqrstuvwxyz',false,boss);mn=fixQ(rnd([...ELS[mel].l]).toUpperCase()+mn.slice(1),[...'abcdefghijklmnopqrstuvwxyz']);
  tw={t,f,boss,c,st,w:Math.max(T.w,p.spd||0),el:elsOf(c)[0],els:elsOf(c),voc:p.vocab||0,phase:'ready',log:[],cd:[0,0,0,0,0],dealt:0,
   pet:{hp:Math.max(1,Math.round(st.hp*(carry??1))),max:st.hp,sh:0,burnT:0,crack:0},entry:carry??1,mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FAC)),intent:'attack',burn:0,burnT:0,soak:false},
-  ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0,imm:{},ftx:[]};
+  ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0,imm:{},ftx:[],cs:null,camY:null,doorA:0};
  tw.text=desc(t,f,capsOK(p),tw.voc,eyesOf(tw.mon.s));tw.fails=(p.tf||{})[t+'-'+f]||0;tw.coach=t===0||tw.fails>=2;tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm`:''}`;
  $('#tyt').textContent=tw.text;$('#tyb').style.width='100%';$('#tyh').textContent='';$('#tmsg').textContent='';$('#tint').hidden=true;
  msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). ${tw.coach&&t>0?`This floor has been tough, so tips are on until you beat it. `:''}A clean, finished description restores a little health. Mistakes or running out of time cost health.${carry!=null&&carry<1?` ${c.n} has ${Math.round(st.hp*carry)} of ${st.hp} health from the last floor.`:''}`);
@@ -813,7 +813,7 @@ function twLoop(ts){if(!tw||view!=='tower'){loopOn=false;return}const dt=tw.last
  drawStage();requestAnimationFrame(twLoop)}
 function drawStage(){if(!TW||!tw)return;const c=tcx,sh=tw.shake||0;c.save();if(sh){c.fillStyle='#000';c.fillRect(0,0,TW,TH);c.translate((Math.random()-.5)*sh*30,(Math.random()-.5)*sh*24)}drawStage0();
  const gy=TH*.64,r=Math.max(18,Math.min(40,TW/16,TH/8)),mr=r*(tw.boss?1.4:1.15);drawAnim(tw.anim,c,TW*.25,gy-r*1.05,r,TW*.75,gy-mr*1.05,mr,gy);drawAnim(tw.manim,c,TW*.75,gy-mr*1.05,mr,TW*.25,gy-r*1.05,r,gy);c.restore()}
-function drawStage0(){const c=tcx,T=TOWERS[tw.t],climb=tw.phase==='ready'||tw.phase==='desc',prog=climb&&tw.ty?tw.ty.ci/tw.ty.text.length:0;drawEnv(c,tw.t,climb?prog:0);if(climb){drawStairs(c,tw.t,prog);return}
+function drawStage0(){const c=tcx,T=TOWERS[tw.t],climb=tw.phase==='ready'||tw.phase==='desc',prog=climb&&tw.ty?tw.ty.ci/tw.ty.text.length:0;if(climb){const tx=tw.text,ls=Math.max(0,tx.lastIndexOf('. ',tx.length-2)+2);drawClimb(c,tw.t,prog,tw.phase==='desc'&&tw.ty&&tw.ty.ci>=ls);return}drawEnv(c,tw.t,0);
  const gy=TH*.64;c.fillStyle='rgba(0,0,0,.3)';c.fillRect(0,gy,TW,TH-gy);
  const r=Math.max(18,Math.min(40,TW/16,TH/8)),mr=r*(tw.boss?1.4:1.15),M=tw.mon,px=TW*.25+Math.sin(tw.hitP*40)*tw.hitP*24,mx=TW*.75+Math.sin(tw.hitM*40)*tw.hitM*24;
  c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(px,gy+r*.15,r,r*.22,0,0,7);c.ellipse(mx,gy+mr*.15,mr,mr*.22,0,0,7);c.fill();
@@ -921,6 +921,23 @@ function drawEnv(c,t,scroll){const T=TOWERS[t],g=c.createLinearGradient(0,0,0,TH
  if(t===3){c.fillStyle='rgba(150,180,220,.35)';for(const fx of [.12,.45,.88]){c.beginPath();c.ellipse(TW*fx,TH*.8,40,7,0,0,7);c.fill()}c.fillStyle='rgba(170,200,240,.7)';for(let i=0;i<5;i++){const u=((s*.8+i*.2)%1);c.fillRect(TW*(.1+i*.2),u*TH*.6,2,6)}}
  if(t===4){c.strokeStyle='rgba(220,220,240,.35)';c.lineWidth=1;for(const[cx,dir]of [[0,1],[TW,-1]]){for(let k=1;k<=4;k++){c.beginPath();c.arc(cx,0,k*16,dir>0?0:Math.PI/2,dir>0?Math.PI/2:Math.PI);c.stroke()}for(let k=0;k<4;k++){const an=dir>0?k*Math.PI/6:Math.PI-k*Math.PI/6;c.beginPath();c.moveTo(cx,0);c.lineTo(cx+Math.cos(an)*64,Math.sin(an)*64);c.stroke()}}
   for(const fx of [.36,.64]){const cx=TW*fx,cy=TH*.6;c.fillStyle='#e8e2c8';c.fillRect(cx-4,cy-16,8,16);c.fillStyle='rgba(255,210,120,.3)';c.beginPath();c.arc(cx,cy-20,14,0,7);c.fill();shp(c,'fire',cx,cy-21,5+Math.sin(s*10+fx)*.8,0,1)}}}
+function drawClimb(c,t,prog,inLast){const T=TOWERS[t],N=14,tgt=prog*N;tw.cs=tw.cs==null?tgt:tw.cs+(tgt-tw.cs)*.15;const s=tw.cs,sf=Math.floor(Math.min(s,N)),fr=Math.min(s,N)-sf;
+ const w=Math.max(70,Math.min(120,TW*.1)),h=Math.min(w*.26,TH*.09),cx=TW*.5,cy=TH*.6,r=Math.max(18,Math.min(36,TW/20,TH/8));
+ const hop=s>=N?0:fr<.55?0:ease((fr-.55)/.45),pwx=(Math.min(s,N)+.5)*w,pwy=-(sf+hop)*h;tw.camY=tw.camY==null?pwy:tw.camY+(pwy-tw.camY)*.12;
+ const SX=x=>cx+(x-pwx),SY=y=>cy+(y-tw.camY),col=[['#5d7a52','#3e5636'],['#7a3d2a','#4e2418'],['#6c84c4','#45598f'],['#5e6779','#3b4252'],['#4d3a70','#2c2045']][t];
+ const g=c.createLinearGradient(0,0,0,TH);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);c.fillStyle=g;c.fillRect(0,0,TW,TH);
+ const ang=s*.42,R=TW*.62,rowOff=((tw.camY*-.6)%34+34)%34;c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=2;
+ for(let yy=-34+rowOff,row=0;yy<TH;yy+=34,row++){c.beginPath();c.moveTo(0,yy);c.lineTo(TW,yy);c.stroke();for(let j=0;j<36;j++){const th=(j+(row%2)*.5)/36*Math.PI*2-ang,co=Math.cos(th);if(co<.08)continue;const x=cx+R*Math.sin(th);c.globalAlpha=co;c.beginPath();c.moveTo(x,yy);c.lineTo(x,yy+34);c.stroke()}c.globalAlpha=1}
+ for(let i=0;i<5;i++){const th=i/5*Math.PI*2-ang+.6,co=Math.cos(th);if(co<.2)continue;const ww=Math.min(120,TW*.11)*co,x=cx+R*Math.sin(th),span=TH*1.5,wy=((i*TH*.43-tw.camY*.55)%span+span)%span-TH*.45;c.globalAlpha=Math.min(1,(co-.2)*2.2);outside(c,t,x-ww/2,wy,ww,ww*1.5/co,0);c.globalAlpha=1}
+ const sh=c.createLinearGradient(0,0,TW,0);sh.addColorStop(0,'rgba(0,0,0,.5)');sh.addColorStop(.3,'rgba(0,0,0,0)');sh.addColorStop(.7,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=sh;c.fillRect(0,0,TW,TH);
+ const kA=Math.floor(s-cx/w)-2,kB=Math.floor(s+cx/w)+3;
+ for(let k=kA;k<=kB;k++){const top=SY(-Math.min(k,N)*h),x0=SX(k*w);if(x0>TW||x0+w<0)continue;c.fillStyle=col[1];c.fillRect(x0,top,w+1,TH-top);c.fillStyle=col[0];c.fillRect(x0,top,w+1,h*.3);c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=2;c.beginPath();c.moveTo(x0,top);c.lineTo(x0,TH);c.stroke()}
+ if(inLast){const a=Math.min(1,(tw.doorA=(tw.doorA||0)+.04)),dx=SX((N+1.4)*w),dt=SY(-N*h),dw=Math.min(100,w*1.1),dh=dw*1.7;c.globalAlpha=a;
+  c.fillStyle='rgba(255,190,90,.18)';c.beginPath();c.ellipse(dx+dw/2,dt-dh*.5,dw*.95,dh*.7,0,0,7);c.fill();
+  c.fillStyle='#0c0718';c.beginPath();c.moveTo(dx,dt);c.lineTo(dx,dt-dh+dw/2);c.arc(dx+dw/2,dt-dh+dw/2,dw/2,Math.PI,0);c.lineTo(dx+dw,dt);c.closePath();c.fill();c.strokeStyle=col[0];c.lineWidth=6;c.stroke();
+  c.fillStyle=`rgba(255,200,80,${.6+.3*Math.sin(tw.ph*3)})`;c.font=`700 ${Math.round(dw*.6)}px Fredoka,sans-serif`;c.textAlign='center';c.fillText('?',dx+dw/2,dt-dh*.3);c.textAlign='start';c.globalAlpha=1}
+ const py=SY(pwy)-Math.sin(hop*Math.PI)*h*.9;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(cx,SY(pwy),r*.8,r*.2,0,0,7);c.fill();
+ drawCreature(c,cx,py-r*.95,r,tw.c.s,tw.ph*3,tw.c.dm?2:tw.c.r,tw.els[0],tw.els[1])}
 function drawStairs(c,t,prog){const T=TOWERS[t],N=8,x0=TW*.06,y0=TH*.96,x1=TW*.8,y1=TH*.3,w=(x1-x0)/N,h=(y0-y1)/N;
  const col=[['#5d7a52','#3e5636'],['#7a3d2a','#4e2418'],['#6c84c4','#45598f'],['#5e6779','#3b4252'],['#4d3a70','#2c2045']][t];
  for(let i=0;i<N;i++){const sx=x0+i*w,top=y0-(i+1)*h;c.fillStyle=col[1];c.fillRect(sx,top,w+1,y0-top);c.fillStyle=col[0];c.fillRect(sx,top,w+1,h*.28);c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=2;c.strokeRect(sx,top,w,y0-top)}

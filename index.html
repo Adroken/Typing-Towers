@@ -692,9 +692,9 @@ function startFloor(t,f,carry){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t]
  tw={t,f,boss,c,st,w:Math.max(T.w,p.spd||0),el:elsOf(c)[0],els:elsOf(c),voc:p.vocab||0,phase:'ready',log:[],cd:[0,0,0,0,0],dealt:0,
   pet:{hp:Math.max(1,Math.round(st.hp*(carry??1))),max:st.hp,sh:0,burnT:0,crack:0},entry:carry??1,mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FAC)),intent:'attack',burn:0,burnT:0,soak:false},
   ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0,imm:{},ftx:[]};
- tw.text=desc(t,f,capsOK(p),tw.voc,eyesOf(tw.mon.s));tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm`:''}`;
+ tw.text=desc(t,f,capsOK(p),tw.voc,eyesOf(tw.mon.s));tw.fails=(p.tf||{})[t+'-'+f]||0;tw.coach=t===0||tw.fails>=2;tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm`:''}`;
  $('#tyt').textContent=tw.text;$('#tyb').style.width='100%';$('#tyh').textContent='';$('#tmsg').textContent='';$('#tint').hidden=true;
- msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). A clean, finished description restores a little health. Mistakes or running out of time cost health.${carry!=null&&carry<1?` ${c.n} has ${Math.round(st.hp*carry)} of ${st.hp} health from the last floor.`:''}`);
+ msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). ${tw.coach&&t>0?`This floor has been tough, so tips are on until you beat it. `:''}A clean, finished description restores a little health. Mistakes or running out of time cost health.${carry!=null&&carry<1?` ${c.n} has ${Math.round(st.hp*carry)} of ${st.hp} health from the last floor.`:''}`);
  act('<div class="rowb" style="justify-content:start;margin-top:12px"><button class="btn go" data-act="tgo">Start (or press Space)</button></div>');hp()}
 function goDesc(){const T=TOWERS[tw.t];tw.phase='desc';act('');audio();
  typer(tw.text,tw.text.length/5/tw.w*60,(q0,y)=>{const done=y.ci/y.text.length,acc=y.ok+y.errs?y.ok/(y.ok+y.errs):0,q=done*acc**3;const P=tw.pet,before=P.hp,dp=q>=.95?(q-.95)/.05*.10:-Math.min(.35,(.95-q)*.7),chg=Math.round(P.max*dp);P.hp=Math.max(1,Math.min(P.max,P.hp+chg));const got=P.hp-before;
@@ -703,7 +703,7 @@ function goDesc(){const T=TOWERS[tw.t];tw.phase='desc';act('');audio();
   beep(260,.3,'sawtooth',.04);startFight()})}
 const INT={attack:['is getting ready to use {n}.','Hit it before the bar runs out!'],big:['is winding up {n}!','A big hit is coming. A shield will soften it.'],ult:['is charging its ultimate, {n}!','Hit it hard before the bar runs out to interrupt it!'],heavy:['is rearing up to SLAM you!','Cast a shield before the bar runs out! (A shield lasts until something hits you.)'],dizzy:['is dizzy and wobbling!','Quick, type your ultimate before it recovers!'],guard:['is hiding inside a hard shell.','Attacks bounce off right now. Heal up or shield instead.'],heal:['is glowing and trying to heal itself.','Hit it hard before the bar runs out to stop the heal!']};
 function has(k){return spells(tw.c).some(m=>m.k===k&&tw.c.lv>=m.lv)}
-function atbFor(it){const sp=spells(tw.c),ok=i=>tw.c.lv>=sp[i].lv,pick=(...ix)=>sp[ix.find(ok)??0],i=INT[it]||INT.attack,coach=tw.t===0||(tw.t===1&&['heavy','dizzy','ult'].includes(it)),
+function atbFor(it){const sp=spells(tw.c),ok=i=>tw.c.lv>=sp[i].lv,pick=(...ix)=>sp[ix.find(ok)??0],i=INT[it]||INT.attack,coach=tw.coach,
   words=(i[0]+' '+(coach?i[1]:'')).split(/\s+/).length+2,read=words/2.5,react=1,
   need={attack:pick(0),big:pick(1,2,0),ult:pick(3,0),heavy:pick(1,0),dizzy:pick(4,3,0),guard:pick(2,1,0),heal:pick(3,0)}[it]||pick(0),
   type=need.text.length/5/tw.w*60*1.25*(it==='ult'?1.6:1)*(tw.t===0?1.2:1)*(tw.boss?.95:1);return read+react+type}
@@ -713,7 +713,7 @@ const STAT=[{el:'fire',blk:'BURN BLOCKED',p:.35,tag:'BURNING!',past:'burning',co
  {el:'stone',blk:'CRACK BLOCKED',p:.2,tag:'CRACKED!',past:'cracked',col:'#d8b48a',f:220,go:M=>{M.crack=2}}];
 function floatT(s,col,pet){tw.ftx.push({s,col,t:0,pet:!!pet,row:tw.ftx.filter(f=>!!f.pet===!!pet).length})}
 function setAtb(){tw.atbMax=tw.atb=atbFor(tw.mon.intent);if(tw.mon.tangle>0){tw.atb*=1.35;tw.atbMax*=1.35;tw.mon.tangle--;tw.mon.tangleNow=true}else tw.mon.tangleNow=false;intentBox()}
-function intentBox(){const M=tw.mon,i=INT[M.intent],coach=tw.t===0||(tw.t===1&&['heavy','dizzy','ult'].includes(M.intent));let tip=i[1];
+function intentBox(){const M=tw.mon,i=INT[M.intent],coach=tw.coach;let tip=i[1];
  if(M.intent==='heavy'&&!has('shield'))tip='Hit it hard and hope for the best! Shield unlocks at level 2.';
  if(M.intent==='dizzy'&&!has('ult'))tip='It takes extra damage right now. Use your strongest attack!';
  if(M.intent==='guard'&&!has('heal')&&!has('shield'))tip='Your attacks are weak right now, but keep going!';
@@ -781,15 +781,15 @@ function landHit(it,x,nm){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.
 function nextIntent(prev){if(prev==='heavy')return'dizzy';const M=tw.mon,t=tw.t,f=tw.f,canU=(tw.boss||t>=3)&&prev!=='ult';
  const w=[['attack',46],['heavy',tw.boss?18:10+t*2],['big',prev!=='big'?((t||f)?16:6):0],['ult',canU&&M.hp<M.max*.85?(tw.boss?12:6):0],['guard',prev!=='guard'&&(t||f)?12:0],['heal',prev!=='heal'&&((tw.boss&&M.hp<M.max*.7)||(t>=2&&M.hp<M.max*.5))?14:0]];
  let r=Math.random()*w.reduce((a,x)=>a+x[1],0);for(const[k,v]of w){if((r-=v)<0)return k}return'attack'}
-function win(){if(!tw)return;tw.ty=null;tw.anim=null;tw.manim=null;tw.phase='end';const p=cur(),T=TOWERS[tw.t],xp=Math.round(40*(tw.t+1)*(tw.boss?2:1)*VXP[tw.voc]*tw.w/T.w),last=tw.f===2;p.tw[tw.t]=Math.max(p.tw[tw.t]||0,tw.f+1);if(last){p.tws=p.tws||{};p.tws[tw.t]=Math.max(p.tws[tw.t]||0,tw.w)}gainXP(xp);save();
+function win(){if(!tw)return;tw.ty=null;tw.anim=null;tw.manim=null;tw.phase='end';const p=cur(),T=TOWERS[tw.t],xp=Math.round(40*(tw.t+1)*(tw.boss?2:1)*VXP[tw.voc]*tw.w/T.w),last=tw.f===2;p.tw[tw.t]=Math.max(p.tw[tw.t]||0,tw.f+1);if(p.tf)delete p.tf[tw.t+'-'+tw.f];if(last){p.tws=p.tws||{};p.tws[tw.t]=Math.max(p.tws[tw.t]||0,tw.w)}gainXP(xp);save();
  $('#tint').hidden=true;msg(`${tw.mon.n} is defeated! ${tw.c.n} earns ${xp} experience.${last?'':` ${tw.c.n} carries ${tw.pet.hp} of ${tw.pet.max} health to the next floor. Heal during fights to stay strong.`}`);hp();
  say(last?`You cleared the ${T.n}!${tw.t<4?' The next tower is open.':' You beat every tower!'}`:'Floor cleared!');
  act(`<div class="rowb" style="justify-content:start;margin-top:12px">${last?'':'<button class="btn go" data-act="tnext">Next floor</button>'}<button class="btn" data-act="tleave">Back to towers</button></div>`);beep(990,.3,'triangle')}
-function lose(){if(!tw)return;tw.ty=null;tw.anim=null;tw.manim=null;tw.phase='end';$('#tint').hidden=true;msg(`${tw.c.n} is too tired to keep going.`);say('Rest up and try again. Watch what the monster is about to do: shield before big slams, and save your ultimate for when it is dizzy.');
+function lose(){if(!tw)return;tw.ty=null;tw.anim=null;tw.manim=null;tw.phase='end';{const p=cur();p.tf=p.tf||{};const k=tw.t+'-'+tw.f;p.tf[k]=(p.tf[k]||0)+1;save()}$('#tint').hidden=true;msg(`${tw.c.n} is too tired to keep going.`);say('Rest up and try again. Watch what the monster is about to do: shield before big slams, and save your ultimate for when it is dizzy.');
  act('<div class="rowb" style="justify-content:start;margin-top:12px"><button class="btn go" data-act="tretry">Try this floor again</button><button class="btn" data-act="tleave">Back to towers</button></div>')}
 function hp(){const P=tw.pet,M=tw.mon,shown=tw.phase!=='ready'&&tw.phase!=='desc',stt=[M.burnT?`burning (${M.burnT})`:'',M.soak?'soaked':'',M.tangleNow?'tangled':'',M.crack>0?`cracked (${M.crack})`:'',shown&&M.intent==='dizzy'?'dizzy':''].filter(Boolean);
  $('#hpP').innerHTML=`<b>${esc(tw.c.n)}</b> ${tw.els.map(chip).join(' ')} Lv ${tw.c.lv}${[P.sh?'shielded':'',P.burnT?`burning (${P.burnT})`:'',P.soak?'soaked':'',P.shock?'shocked':'',P.crack?`cracked (${P.crack})`:''].filter(Boolean).map(s=>' · '+s).join('')}<div class="hpb"><i style="width:${P.hp/P.max*100}%"></i></div>${P.hp} / ${P.max}`;
- $('#hpM').innerHTML=shown?`<b>${esc(M.n)}</b> ${chip(M.el)} Lv ${M.lv}${tw.boss?' boss':''}<div class="hpb"><i style="width:${M.hp/M.max*100}%;background:#ff7d8e"></i></div>${M.hp} / ${M.max}${stt.length?' · '+stt.join(', '):''}`:'<b>???</b><div class="hpb"></div>Something is out there'}
+ $('#hpM').style.visibility=shown?'visible':'hidden';$('#hpM').innerHTML=shown?`<b>${esc(M.n)}</b> ${chip(M.el)} Lv ${M.lv}${tw.boss?' boss':''}<div class="hpb"><i style="width:${M.hp/M.max*100}%;background:#ff7d8e"></i></div>${M.hp} / ${M.max}${stt.length?' · '+stt.join(', '):''}`:'<b>???</b><div class="hpb"></div>Something is out there'}
 const say=t=>{$('#tyt').innerHTML=`<span class="prompt">${esc(t)}</span>`};
 function hintFor(ch){const k=keyFor(ch),f=FINGER[k.k];if(!f)return `Next key: <b>${esc(ch)}</b>`;
  return `<b class="kc c${FCOL[f]}">${ch===' '?'Space':esc(ch)}</b> ${esc(FNAME[f])}${k.sh?`, while the ${f[0]==='L'?'right':'left'} pinky holds Shift`:''}`}
@@ -813,8 +813,7 @@ function twLoop(ts){if(!tw||view!=='tower'){loopOn=false;return}const dt=tw.last
  drawStage();requestAnimationFrame(twLoop)}
 function drawStage(){if(!TW||!tw)return;const c=tcx,sh=tw.shake||0;c.save();if(sh){c.fillStyle='#000';c.fillRect(0,0,TW,TH);c.translate((Math.random()-.5)*sh*30,(Math.random()-.5)*sh*24)}drawStage0();
  const gy=TH*.64,r=Math.max(18,Math.min(40,TW/16,TH/8)),mr=r*(tw.boss?1.4:1.15);drawAnim(tw.anim,c,TW*.25,gy-r*1.05,r,TW*.75,gy-mr*1.05,mr,gy);drawAnim(tw.manim,c,TW*.75,gy-mr*1.05,mr,TW*.25,gy-r*1.05,r,gy);c.restore()}
-function drawStage0(){const c=tcx,T=TOWERS[tw.t],g=c.createLinearGradient(0,0,0,TH);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);c.fillStyle=g;c.fillRect(0,0,TW,TH);
- c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=2;for(let yy=0,row=0;yy<TH*.72;yy+=34,row++){c.beginPath();c.moveTo(0,yy);c.lineTo(TW,yy);c.stroke();for(let xx=row%2*30;xx<TW;xx+=60){c.beginPath();c.moveTo(xx,yy);c.lineTo(xx,yy+34);c.stroke()}}
+function drawStage0(){const c=tcx,T=TOWERS[tw.t],climb=tw.phase==='ready'||tw.phase==='desc',prog=climb&&tw.ty?tw.ty.ci/tw.ty.text.length:0;drawEnv(c,tw.t,climb?prog:0);if(climb){drawStairs(c,tw.t,prog);return}
  const gy=TH*.64;c.fillStyle='rgba(0,0,0,.3)';c.fillRect(0,gy,TW,TH-gy);
  const r=Math.max(18,Math.min(40,TW/16,TH/8)),mr=r*(tw.boss?1.4:1.15),M=tw.mon,px=TW*.25+Math.sin(tw.hitP*40)*tw.hitP*24,mx=TW*.75+Math.sin(tw.hitM*40)*tw.hitM*24;
  c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(px,gy+r*.15,r,r*.22,0,0,7);c.ellipse(mx,gy+mr*.15,mr,mr*.22,0,0,7);c.fill();
@@ -890,6 +889,48 @@ function drawAnim(A,c,px,py,r,mx,my,mr,gy){if(!A)return;const p=A.t/A.dur,el=A.e
     const ra=ease(s*1.5);['#ff6b6b','#ffb14a','#ffe14d','#5fd67a','#4fa3ff','#9a7bff'].forEach((col,k)=>{c.strokeStyle=col;c.globalAlpha=.75*ra*(1-Math.max(0,s-.85)*6);c.lineWidth=8;c.beginPath();c.arc(TW/2,TH*.95,TW*.42-k*8,Math.PI,Math.PI+Math.PI*ra);c.stroke()});c.globalAlpha=1}}
   if(p>(ult?.78:.6)){const u=(p-(ult?.78:.6))/(ult?.22:.4);c.strokeStyle='#fff';c.globalAlpha=1-u;c.lineWidth=ult?10:6;c.beginPath();c.arc(mx,my,mr*(.8+u*(ult?5:2.5)),0,7);c.stroke();if(ult&&u<.35){c.fillStyle='#fff';c.globalAlpha=.6*(1-u/.35);c.fillRect(0,0,TW,TH)}c.globalAlpha=1}
   const ba=Math.min(1,p*5)*(1-Math.max(0,p-.8)*5);c.textAlign='center';c.font=`800 ${Math.round(ult?Math.min(TW/12,64):Math.min(TW/18,40))}px Fredoka,sans-serif`;c.lineWidth=ult?8:6;c.strokeStyle=`rgba(10,15,40,${ba})`;c.fillStyle=ult?k2:'#fff';c.globalAlpha=ba;const by=ult?TH*.3:TH*.2;c.strokeText(A.m.name+(ult?'!':''),TW/2,by);c.fillText(A.m.name+(ult?'!':''),TW/2,by);c.globalAlpha=1;c.textAlign='start'}}
+/* ---------- tower environments ---------- */
+function outside(c,t,x,y,w,h,T){const s=tw.ph;c.save();c.beginPath();c.moveTo(x,y+h);c.lineTo(x,y+w/2);c.arc(x+w/2,y+w/2,w/2,Math.PI,0);c.lineTo(x+w,y+h);c.closePath();c.clip();
+ const sky=[['#8fd0ff','#e7f7ff'],['#ff8a3d','#5a1608'],['#bfe2ff','#f4fbff'],['#2b3346','#596478'],['#0b0f2a','#26215a']][t],g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);c.fillStyle=g;c.fillRect(x,y,w,h);
+ const gx=x-(T*.0)%1;
+ if(t===0){c.fillStyle='#ffe27a';c.beginPath();c.arc(x+w*.75,y+h*.25,w*.12,0,7);c.fill();c.fillStyle='#6cbf5e';c.beginPath();c.ellipse(x+w*.3,y+h,w*.7,h*.35,0,0,7);c.fill();c.fillStyle='#4f9f48';c.beginPath();c.ellipse(x+w*.9,y+h*1.05,w*.6,h*.38,0,0,7);c.fill();
+  for(let i=0;i<3;i++){const tx=x+w*(.18+i*.3),ty=y+h*.72-i%2*h*.06;c.fillStyle='#6b4a2a';c.fillRect(tx-2,ty,4,h*.1);c.fillStyle='#2f7d38';c.beginPath();c.arc(tx,ty,w*.09,0,7);c.fill()}
+  c.strokeStyle='#30404a';c.lineWidth=1.5;for(let i=0;i<2;i++){const bx=x+((s*12+i*40)%(w+20))-10,by=y+h*(.2+i*.12);c.beginPath();c.moveTo(bx-5,by);c.quadraticCurveTo(bx-2,by-4,bx,by);c.quadraticCurveTo(bx+2,by-4,bx+5,by);c.stroke()}}
+ if(t===1){c.fillStyle='#3a1a12';c.beginPath();c.moveTo(x+w*.05,y+h);c.lineTo(x+w*.45,y+h*.42);c.lineTo(x+w*.6,y+h*.42);c.lineTo(x+w*1.05,y+h);c.fill();c.fillStyle='#ff6a1f';c.beginPath();c.ellipse(x+w*.525,y+h*.43,w*.08,h*.025,0,0,7);c.fill();
+  for(let i=0;i<4;i++){const u=((s*.15+i/4)%1);c.fillStyle=`rgba(90,70,70,${.5*(1-u)})`;c.beginPath();c.arc(x+w*.52+u*w*.2,y+h*.4-u*h*.4,w*.06+u*w*.08,0,7);c.fill()}
+  c.fillStyle='#ffb14a';for(let i=0;i<6;i++){const u=((s*.4+i/6)%1);c.fillRect(x+w*(.2+((i*37)%60)/100),y+h*(1-u),2,2)}}
+ if(t===2){c.fillStyle='#8fa8c8';c.beginPath();c.moveTo(x,y+h);c.lineTo(x+w*.3,y+h*.45);c.lineTo(x+w*.55,y+h);c.fill();c.beginPath();c.moveTo(x+w*.35,y+h);c.lineTo(x+w*.72,y+h*.35);c.lineTo(x+w*1.1,y+h);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.moveTo(x+w*.3,y+h*.45);c.lineTo(x+w*.38,y+h*.6);c.lineTo(x+w*.22,y+h*.6);c.fill();c.beginPath();c.moveTo(x+w*.72,y+h*.35);c.lineTo(x+w*.82,y+h*.52);c.lineTo(x+w*.62,y+h*.52);c.fill();
+  for(let i=0;i<14;i++){const u=((s*.12+i*.071)%1);c.beginPath();c.arc(x+((i*53)%100)/100*w+Math.sin(s+i)*4,y+u*h,1.8,0,7);c.fill()}}
+ if(t===3){c.fillStyle='#1e2433';for(let i=0;i<4;i++){c.beginPath();c.ellipse(x+w*(i*.33),y+h*.18,w*.3,h*.12,0,0,7);c.fill()}
+  c.strokeStyle='rgba(180,200,230,.55)';c.lineWidth=1.2;for(let i=0;i<16;i++){const u=((s*1.4+i*.063)%1),rx=x+((i*41)%100)/100*w;c.beginPath();c.moveTo(rx,y+u*h);c.lineTo(rx-4,y+u*h+9);c.stroke()}
+  if(Math.sin(s*1.3)>.985||Math.sin(s*.7+1)>.992){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(x,y,w,h);c.strokeStyle='#fff8c0';c.lineWidth=2;c.beginPath();c.moveTo(x+w*.6,y+h*.2);c.lineTo(x+w*.5,y+h*.5);c.lineTo(x+w*.58,y+h*.55);c.lineTo(x+w*.45,y+h*.9);c.stroke()}}
+ if(t===4){c.fillStyle='#fff';for(let i=0;i<14;i++){c.globalAlpha=.4+.6*Math.abs(Math.sin(s*1.5+i));c.fillRect(x+((i*61)%100)/100*w,y+((i*37)%70)/100*h,2,2)}c.globalAlpha=1;
+  c.fillStyle='#f3efd6';c.beginPath();c.arc(x+w*.68,y+h*.3,w*.16,0,7);c.fill();c.fillStyle=sky[0];c.beginPath();c.arc(x+w*.74,y+h*.26,w*.13,0,7);c.fill();
+  c.fillStyle='#05030f';for(let i=0;i<2;i++){const bx=x+((s*18+i*60)%(w+30))-15,by=y+h*(.55+i*.12)+Math.sin(s*4+i)*4,fl=Math.sin(s*14+i)*5;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx-6,by-6-fl,bx-12,by);c.quadraticCurveTo(bx-6,by-2,bx,by+2);c.quadraticCurveTo(bx+6,by-2,bx+12,by);c.quadraticCurveTo(bx+6,by-6-fl,bx,by);c.fill()}}
+ c.restore();c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=Math.max(4,w*.06);c.beginPath();c.moveTo(x,y+h);c.lineTo(x,y+w/2);c.arc(x+w/2,y+w/2,w/2,Math.PI,0);c.lineTo(x+w,y+h);c.closePath();c.stroke();
+ c.lineWidth=Math.max(2,w*.03);c.beginPath();c.moveTo(x+w/2,y+w*.1);c.lineTo(x+w/2,y+h);c.moveTo(x,y+h*.58);c.lineTo(x+w,y+h*.58);c.stroke()}
+function drawEnv(c,t,scroll){const T=TOWERS[t],g=c.createLinearGradient(0,0,0,TH);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);c.fillStyle=g;c.fillRect(0,0,TW,TH);
+ const off=(scroll*TH*1.6)%68;c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=2;for(let yy=-68+off,row=0;yy<TH;yy+=34,row++){c.beginPath();c.moveTo(0,yy);c.lineTo(TW,yy);c.stroke();for(let xx=(row%2)*30;xx<TW;xx+=60){c.beginPath();c.moveTo(xx,yy);c.lineTo(xx,yy+34);c.stroke()}}
+ const ww=Math.min(130,TW*.12),wh=ww*1.5,span=TH*1.15,base=TH*.12;
+ for(const fx of [.5,.18,.82]){if(TW<700&&fx!==.5)continue;const y0=((base+scroll*span*1.4)%span+span)%span-wh*.3;outside(c,t,TW*fx-ww/2,y0,ww,wh,scroll);outside(c,t,TW*fx-ww/2,y0-span,ww,wh,scroll)}
+ const s=tw.ph;
+ if(t===0){c.strokeStyle='#2f7d38';c.lineWidth=4;for(let i=0;i<9;i++){const vx=TW*(i+.5)/9,len=TH*(.12+((i*37)%10)/50)+Math.sin(s+i)*4;c.beginPath();c.moveTo(vx,0);c.quadraticCurveTo(vx+Math.sin(s*.8+i)*8,len/2,vx+3,len);c.stroke();c.fillStyle='#4fae4f';c.beginPath();c.ellipse(vx+3,len,5,3,0,0,7);c.fill()}}
+ if(t===1){for(const fx of [.34,.66]){const tx=TW*fx,ty=TH*.3;c.fillStyle='#3a2416';c.fillRect(tx-4,ty,8,TH*.08);const fl=1+Math.sin(s*12+fx*9)*.15;c.fillStyle='rgba(255,150,40,.25)';c.beginPath();c.arc(tx,ty-6,26*fl,0,7);c.fill();shp(c,'fire',tx,ty-8,11*fl,Math.sin(s*9)*.2,1)}}
+ if(t===2){for(const fx of [.06,.94,.4,.6]){const cx=TW*fx,cy=TH*.66;c.fillStyle='rgba(170,220,255,.85)';c.strokeStyle='#e8f8ff';c.lineWidth=1.5;for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(cx+k*9-5,cy);c.lineTo(cx+k*9,cy-18-(k?0:12));c.lineTo(cx+k*9+5,cy);c.closePath();c.fill();c.stroke()}}}
+ if(t===3){c.fillStyle='rgba(150,180,220,.35)';for(const fx of [.12,.45,.88]){c.beginPath();c.ellipse(TW*fx,TH*.8,40,7,0,0,7);c.fill()}c.fillStyle='rgba(170,200,240,.7)';for(let i=0;i<5;i++){const u=((s*.8+i*.2)%1);c.fillRect(TW*(.1+i*.2),u*TH*.6,2,6)}}
+ if(t===4){c.strokeStyle='rgba(220,220,240,.35)';c.lineWidth=1;for(const[cx,dir]of [[0,1],[TW,-1]]){for(let k=1;k<=4;k++){c.beginPath();c.arc(cx,0,k*16,dir>0?0:Math.PI/2,dir>0?Math.PI/2:Math.PI);c.stroke()}for(let k=0;k<4;k++){const an=dir>0?k*Math.PI/6:Math.PI-k*Math.PI/6;c.beginPath();c.moveTo(cx,0);c.lineTo(cx+Math.cos(an)*64,Math.sin(an)*64);c.stroke()}}
+  for(const fx of [.36,.64]){const cx=TW*fx,cy=TH*.6;c.fillStyle='#e8e2c8';c.fillRect(cx-4,cy-16,8,16);c.fillStyle='rgba(255,210,120,.3)';c.beginPath();c.arc(cx,cy-20,14,0,7);c.fill();shp(c,'fire',cx,cy-21,5+Math.sin(s*10+fx)*.8,0,1)}}}
+function drawStairs(c,t,prog){const T=TOWERS[t],N=8,x0=TW*.06,y0=TH*.96,x1=TW*.8,y1=TH*.3,w=(x1-x0)/N,h=(y0-y1)/N;
+ const col=[['#5d7a52','#3e5636'],['#7a3d2a','#4e2418'],['#6c84c4','#45598f'],['#5e6779','#3b4252'],['#4d3a70','#2c2045']][t];
+ for(let i=0;i<N;i++){const sx=x0+i*w,top=y0-(i+1)*h;c.fillStyle=col[1];c.fillRect(sx,top,w+1,y0-top);c.fillStyle=col[0];c.fillRect(sx,top,w+1,h*.28);c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=2;c.strokeRect(sx,top,w,y0-top)}
+ const dx=x1+w*.15,dh=TH*.26,dw=Math.min(90,TW*.09);c.fillStyle='#0c0718';c.beginPath();c.moveTo(dx,y1);c.lineTo(dx,y1-dh+dw/2);c.arc(dx+dw/2,y1-dh+dw/2,dw/2,Math.PI,0);c.lineTo(dx+dw,y1);c.fill();c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=5;c.stroke();
+ c.fillStyle=`rgba(255,200,80,${.5+.3*Math.sin(tw.ph*3)})`;c.font=`700 ${Math.round(dw*.6)}px Fredoka,sans-serif`;c.textAlign='center';c.fillText('?',dx+dw/2,y1-dh*.35);c.textAlign='start';
+ const k=Math.min(N-1e-3,prog*N),i=Math.floor(k),fr=k-i,r=Math.max(16,Math.min(34,TW/20,TH/9)),
+  ax=x0+(i+.5)*w,ay=y0-(i+1)*h,bx=x0+(i+1.5)*w,by=y0-(i+2)*h,u=fr<.7?0:(fr-.7)/.3,
+  px=i>=N-1?ax:ax+(bx-ax)*u,py=(i>=N-1?ay:ay+(by-ay)*u)-Math.sin(u*Math.PI)*h*.8-r*.95;
+ c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(px,(i>=N-1?ay:ay+(by-ay)*u),r*.8,r*.2,0,0,7);c.fill();
+ drawCreature(c,px,py,r,tw.c.s,tw.ph*3,tw.c.dm?2:tw.c.r,tw.els[0],tw.els[1])}
 /* ---------- book, progress, settings ---------- */
 let relI=-1,bSel=null;
 const SLOT=[['Home row keys','Deals damage.'],['Bottom row keys and , . /','Blocks most of the next hit. Lasts until something hits you.'],['Top row keys','Heals about a third of your health.'],['Numbers and Shift symbols','Deals triple damage.'],['Capitals, quotes and punctuation','Five times the damage, but only full power while the monster is dizzy.']];
@@ -976,7 +1017,7 @@ window.addEventListener('blur',()=>{if(view==='lesson'&&run&&run.started&&!run.d
 $('#tchart').innerHTML=`<p>A creature's element comes from the first letter of its name. The element sets its color, its special power, and who it is strong against.</p><ul>${Object.keys(ELS).map(k=>`<li>${chip(k)} letters <b>${ELS[k].l.toUpperCase().split('').join(' ')}</b>: beats ${chip(ELS[k].beats)}. ${ELS[k].pas}</li>`).join('')}</ul>
 <p><b>Super effective</b> hits do 50% more damage, and weak hits do a third less. Longer names have higher stats.</p><p><b>Diamond creatures</b> have two elements. The element of the name's first letter works at full power, and the second element works at half power. Attacks use whichever element hits harder.</p>
 <p><b>Watch the monster.</b> A bar under the warning drains as time runs out. When it empties, the monster acts, ready or not, so type fast and type right. It shows what it is about to do:</p><ul><li><b>Rearing up to SLAM</b>: a huge hit. Shield before the bar runs out.</li><li><b>Winding up a special</b>: a big hit that can put its element's status on you (burning, soaked, shocked or cracked). Partners of the same element can't get that status.</li><li><b>Charging its ultimate</b>: deal enough damage before the bar runs out to interrupt it and make it dizzy. If you don't, it hits very hard.</li><li><b>Dizzy</b>: comes after a slam or an interrupted ultimate (Storm attacks can cause it too). It takes extra damage, and it is the only time an ultimate is not interrupted.</li><li><b>Hard shell</b>: attacks do much less damage. A good time to heal.</li><li><b>Glowing</b>: it is about to heal. Hit it hard to interrupt.</li></ul>
-<p>To cast, just start typing a spell: every ready spell's first key flashes. You can cast as many spells as you can type before the monster acts. Spell power depends on accuracy. Press Esc to cancel a spell you started by mistake. Getting hit while you type a spell counts as a mistake on it. Big spells rest for a few monster moves after you use them. In the Mossy Tower a coach tells you what to do. Higher towers only show what the monster is doing, so you have to plan for yourself.</p>`;
+<p>To cast, just start typing a spell: every ready spell's first key flashes. You can cast as many spells as you can type before the monster acts. Spell power depends on accuracy. Press Esc to cancel a spell you started by mistake. Getting hit while you type a spell counts as a mistake on it. Big spells rest for a few monster moves after you use them. In the Mossy Tower a coach tells you what to do. Higher towers only show what the monster is doing, so you have to plan for yourself. If you lose the same floor twice, tips turn on for that floor until you beat it.</p>`;
 show('home');
 }
 </script>

@@ -611,11 +611,11 @@ function endGame(){const g=game,p=cur();g.live=false;$('#apb').hidden=true;const
 
 /* ---------- partner, stats, elements, towers ---------- */
 const ELS={
-fire:{nm:'Fire',hue:12,col:'#d9512a',l:'frbh',beats:'leaf',mod:[.9,1.2,1],pas:'Attacks set the monster on fire, so it burns a little every turn.'},
-water:{nm:'Water',hue:205,col:'#2f86d6',l:'waou',beats:'fire',mod:[1.05,1,1],pas:'Heals are 50% stronger, and attacks soak the monster so its next hit is weaker.'},
-leaf:{nm:'Leaf',hue:110,col:'#3a9a36',l:'lgmp',beats:'stone',mod:[1.1,1,1],pas:'Attacks drain health: your partner heals a quarter of the damage it deals.'},
-storm:{nm:'Storm',hue:52,col:'#b8940a',l:'stzv',beats:'water',mod:[1,1.1,1],pas:'Attacks can shock the monster and make it dizzy, cancelling whatever it was about to do.'},
-stone:{nm:'Stone',hue:30,col:'#8a6440',l:'dkcq',beats:'storm',mod:[1.2,.95,1.4],pas:'Extra tough. Shields block more and bounce some damage back.'},
+fire:{nm:'Fire',hue:12,col:'#d9512a',l:'frbh',beats:'leaf',mod:[.9,1.2,1],pas:'Attacks can set the monster on fire, so it burns each time it moves. Fire monsters can\'t burn.'},
+water:{nm:'Water',hue:205,col:'#2f86d6',l:'waou',beats:'fire',mod:[1.05,1,1],pas:'Heals are 50% stronger, and attacks can soak the monster so its next hit is weaker. Water monsters can\'t be soaked.'},
+leaf:{nm:'Leaf',hue:110,col:'#3a9a36',l:'lgmp',beats:'stone',mod:[1.1,1,1],pas:'Attacks drain health back to your partner, and can tangle the monster in vines to slow it down. Leaf monsters can\'t be tangled.'},
+storm:{nm:'Storm',hue:52,col:'#b8940a',l:'stzv',beats:'water',mod:[1,1.1,1],pas:'Attacks can shock the monster and make it dizzy, cancelling whatever it was about to do. Storm monsters can\'t be shocked.'},
+stone:{nm:'Stone',hue:30,col:'#8a6440',l:'dkcq',beats:'storm',mod:[1.2,.95,1.4],pas:'Extra tough. Shields block more and bounce damage back, and attacks can crack the monster\'s armor so it takes extra damage. Stone monsters can\'t be cracked.'},
 spirit:{nm:'Spirit',hue:300,col:'#b04ec2',l:'eiy',beats:'shadow',mod:[1,1,1.1],pas:'Heals a little every turn, and shields also restore health.'},
 shadow:{nm:'Shadow',hue:255,col:'#5a49cc',l:'jxn',beats:'spirit',mod:[.95,1.15,.85],pas:'Sneaky: attacks often land critical hits for big damage.'}};
 const LEL={};for(const k in ELS)for(const c of ELS[k].l)LEL[c]=k;
@@ -690,7 +690,7 @@ function startFloor(t,f){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t],boss=
  let mn=makeName('abcdefghijklmnopqrstuvwxyz',false,boss);mn=fixQ(rnd([...ELS[mel].l]).toUpperCase()+mn.slice(1),[...'abcdefghijklmnopqrstuvwxyz']);
  tw={t,f,boss,c,st,w:Math.max(T.w,p.spd||0),el:elsOf(c)[0],els:elsOf(c),voc:p.vocab||0,phase:'ready',log:[],cd:[0,0,0,0,0],dealt:0,
   pet:{hp:st.hp,max:st.hp,sh:0},mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FAC)),intent:'attack',burn:0,burnT:0,soak:false},
-  ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0};
+  ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0,imm:{},ftx:[]};
  tw.text=desc(t,f,capsOK(p),tw.voc,eyesOf(tw.mon.s));tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm`:''}`;
  $('#tyt').textContent=tw.text;$('#tyb').style.width='100%';$('#tyh').textContent='';$('#tmsg').textContent='';$('#tint').hidden=true;
  msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). Whatever you get right becomes ${c.n}'s health for the fight.`);
@@ -706,7 +706,13 @@ function atbFor(it){const sp=spells(tw.c),ok=i=>tw.c.lv>=sp[i].lv,pick=(...ix)=>
   words=(i[0]+' '+(coach?i[1]:'')).split(/\s+/).length+2,read=words/2.5,react=1,
   need={attack:pick(0),charge:pick(0),heavy:pick(1,0),dizzy:pick(4,3,0),guard:pick(2,1,0),heal:pick(3,0)}[it]||pick(0),
   type=need.text.length/5/tw.w*60*1.25*(tw.t===0?1.2:1)*(tw.boss?.95:1);return read+react+type}
-function setAtb(){tw.atbMax=tw.atb=atbFor(tw.mon.intent);intentBox()}
+const STAT=[{el:'fire',p:.35,tag:'BURNING!',past:'burning',col:'#ff8a3d',f:520,go:(M,st)=>{M.burnT=3;M.burn=Math.max(1,Math.round(st.atk*.3))}},
+ {el:'water',p:.4,tag:'SOAKED!',past:'soaked',col:'#5ab4ff',f:440,go:M=>{M.soak=true}},
+ {el:'storm',p:.22,tag:'SHOCKED!',past:'shocked',col:'#ffe14d',f:990,go:M=>{M.intent='dizzy';M.zap=.8;setAtb()}},
+ {el:'leaf',p:.3,tag:'TANGLED!',past:'tangled',col:'#5fd67a',f:360,go:M=>{if(!M.tangleNow){tw.atb*=1.35;tw.atbMax*=1.35;M.tangleNow=true}M.tangle=2}},
+ {el:'stone',p:.3,tag:'CRACKED!',past:'cracked',col:'#d8b48a',f:220,go:M=>{M.crack=3}}];
+function floatT(s,col){tw.ftx.push({s,col,t:0})}
+function setAtb(){tw.atbMax=tw.atb=atbFor(tw.mon.intent);if(tw.mon.tangle>0){tw.atb*=1.35;tw.atbMax*=1.35;tw.mon.tangle--;tw.mon.tangleNow=true}else tw.mon.tangleNow=false;intentBox()}
 function intentBox(){const M=tw.mon,i=INT[M.intent],coach=tw.t===0||(tw.t===1&&(M.intent==='heavy'||M.intent==='dizzy'));let tip=i[1];
  if(M.intent==='heavy'&&!has('shield'))tip='Hit it hard and hope for the best! Shield unlocks at level 2.';
  if(M.intent==='dizzy'&&!has('ult'))tip='It takes extra damage right now. Use your strongest attack!';
@@ -722,16 +728,19 @@ const hz=e=>tw.els.includes(e),atkEff=()=>Math.max(...tw.els.map(e=>eff(e,tw.mon
 function resolve(m,q){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,st=tw.st,ps=[];
  if(m.k==='atk'||m.k==='ult'){let mult=m.m*q*(.9+Math.random()*.2)*atkEff(),intr=false;
   if(M.intent==='guard')mult*=.4;if(M.intent==='dizzy')mult*=1.5;if(m.k==='ult'&&M.intent!=='dizzy'){mult*=.35;intr=true}
-  const crit=hz('shadow')&&Math.random()<.3;if(crit)mult*=1.8;
+  const crit=hz('shadow')&&Math.random()<.3;if(crit)mult*=1.8;if(M.crack>0){mult*=1.25;M.crack--}
   const d=q>0?Math.max(1,Math.round(st.atk*mult)):0,e=atkEff();M.hp=Math.max(0,M.hp-d);tw.dealt+=d;if(d)tw.hitM=.45;
   ps.push(d?`${m.name} hits for ${d}`:`${m.name} missed`);
   if(intr)ps.push(`but ${M.n} interrupts it! Ultimates only work at full power while it is dizzy`);
   if(crit&&d)ps.push('critical hit');if(d&&e>1)ps.push("super effective");if(d&&e<1)ps.push("not very effective");
   if(d&&M.intent==='guard')ps.push('the shell blocks most of it');
-  if(d&&hz('fire')){M.burnT=3;M.burn=Math.max(1,Math.round(st.atk*.3));ps.push(`${M.n} is burning`)}
-  if(d&&hz('water')){M.soak=true;ps.push(`${M.n} is soaked`)}
+  if(crit&&d)floatT('CRITICAL!','#b9a8ff');
   if(d&&hz('leaf')){const a=Math.min(P.max-P.hp,Math.round(d*.25));if(a){P.hp+=a;ps.push(`drained ${a} health`)}}
-  if(d&&hz('storm')&&M.hp>0&&M.intent!=='dizzy'&&M.intent!=='heavy'&&Math.random()<.22){M.intent='dizzy';setAtb();ps.push(`${M.n} is shocked and dizzy`)}
+  if(d&&M.hp>0){const boost=q*(m.k==='ult'?1.6:m.m>1?1.25:1);
+   for(const S of STAT){if(!hz(S.el))continue;
+    if(M.el===S.el){if(!tw.imm[S.el]){tw.imm[S.el]=1;floatT('IMMUNE','#c9cde0');ps.push(`${ELS[S.el].nm} monsters can't be ${S.past}`)}continue}
+    if(S.el==='storm'&&(M.intent==='dizzy'||M.intent==='heavy'))continue;
+    if(Math.random()<S.p*boost){S.go(M,st);floatT(S.tag,S.col);ps.push(`${M.n} is ${S.past}`);beep(S.f,.18,'triangle',.05)}}}
   beep(d?(m.k==='ult'&&!intr?1200:700):200,.15,'triangle')}
  else if(m.k==='heal'){const a=Math.min(P.max-P.hp,Math.round(P.max*.35*q*(hz('water')?1.5:1)*(hz('spirit')?1.25:1)));P.hp+=a;ps.push(`${tw.c.n} heals ${a} health`);beep(880,.2,'sine')}
  else{P.sh=Math.max(P.sh,Math.min(.95,(hz('stone')?.9:.75)*q));ps.push(`${tw.c.n} is shielded and will block ${Math.round(P.sh*100)}% of the next hit`);if(hz('spirit')){const a=Math.min(P.max-P.hp,Math.round(P.max*.1));P.hp+=a;if(a)ps.push(`and heals ${a}`)}beep(600,.2,'sine')}
@@ -764,7 +773,7 @@ function win(){if(!tw)return;tw.ty=null;tw.phase='end';const p=cur(),T=TOWERS[tw
  act(`<div class="rowb" style="justify-content:start;margin-top:12px">${last?'':'<button class="btn go" data-act="tnext">Next floor</button>'}<button class="btn" data-act="tleave">Back to towers</button></div>`);beep(990,.3,'triangle')}
 function lose(){if(!tw)return;tw.ty=null;tw.phase='end';$('#tint').hidden=true;msg(`${tw.c.n} is too tired to keep going.`);say('Rest up and try again. Watch what the monster is about to do: shield before big slams, and save your ultimate for when it is dizzy.');
  act('<div class="rowb" style="justify-content:start;margin-top:12px"><button class="btn go" data-act="tretry">Try this floor again</button><button class="btn" data-act="tleave">Back to towers</button></div>')}
-function hp(){const P=tw.pet,M=tw.mon,shown=tw.phase!=='ready'&&tw.phase!=='desc',stt=[M.burnT?'burning':'',M.soak?'soaked':'',shown&&M.intent==='dizzy'?'dizzy':''].filter(Boolean);
+function hp(){const P=tw.pet,M=tw.mon,shown=tw.phase!=='ready'&&tw.phase!=='desc',stt=[M.burnT?`burning (${M.burnT})`:'',M.soak?'soaked':'',M.tangleNow?'tangled':'',M.crack>0?`cracked (${M.crack})`:'',shown&&M.intent==='dizzy'?'dizzy':''].filter(Boolean);
  $('#hpP').innerHTML=`<b>${esc(tw.c.n)}</b> ${tw.els.map(chip).join(' ')} Lv ${tw.c.lv}${P.sh?' · shielded':''}<div class="hpb"><i style="width:${P.hp/P.max*100}%"></i></div>${P.hp} / ${P.max}`;
  $('#hpM').innerHTML=shown?`<b>${esc(M.n)}</b> ${chip(M.el)} Lv ${M.lv}${tw.boss?' boss':''}<div class="hpb"><i style="width:${M.hp/M.max*100}%;background:#ff7d8e"></i></div>${M.hp} / ${M.max}${stt.length?' · '+stt.join(', '):''}`:'<b>???</b><div class="hpb"></div>Something is out there'}
 const say=t=>{$('#tyt').innerHTML=`<span class="prompt">${esc(t)}</span>`};
@@ -785,7 +794,7 @@ function towerKey(e){if(!tw||tw.paused)return;if(tw.ty){if(e.key==='Escape'&&tw.
  if(tw.phase==='end'&&e.key==='Enter'){e.preventDefault();$('#tact .btn')?.click()}}
 function loop(){if(!loopOn){loopOn=true;requestAnimationFrame(twLoop)}}
 function twLoop(ts){if(!tw||view!=='tower'){loopOn=false;return}const dt=tw.last?Math.min(.05,(ts-tw.last)/1000):0;tw.last=ts;
- if(!tw.paused){tw.ph+=dt;tw.hitP=Math.max(0,tw.hitP-dt);tw.hitM=Math.max(0,tw.hitM-dt);const y=tw.ty;if(y){y.t+=dt;$('#tyb').style.width=(isFinite(y.limit)?Math.max(0,100-y.t/y.limit*100):y.ci/y.text.length*100)+'%';if(y.t>=y.limit)endTy()}
+ if(!tw.paused){tw.ph+=dt;tw.hitP=Math.max(0,tw.hitP-dt);tw.hitM=Math.max(0,tw.hitM-dt);for(const f of tw.ftx)f.t+=dt;tw.ftx=tw.ftx.filter(f=>f.t<1.4);const y=tw.ty;if(y){y.t+=dt;$('#tyb').style.width=(isFinite(y.limit)?Math.max(0,100-y.t/y.limit*100):y.ci/y.text.length*100)+'%';if(y.t>=y.limit)endTy()}
   if(tw.phase==='fight'){tw.atb-=dt;const ai=$('#atbI');if(ai)ai.style.width=Math.max(0,tw.atb/tw.atbMax*100)+'%';if(tw.atb<=0)enemy()}}
  drawStage();requestAnimationFrame(twLoop)}
 function drawStage(){if(!TW||!tw)return;const c=tcx,T=TOWERS[tw.t],g=c.createLinearGradient(0,0,0,TH);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);c.fillStyle=g;c.fillRect(0,0,TW,TH);
@@ -802,7 +811,14 @@ function drawStage(){if(!TW||!tw)return;const c=tcx,T=TOWERS[tw.t],g=c.createLin
  if(it==='heal'){c.fillStyle=`rgba(120,255,160,${.2+.15*Math.sin(tw.ph*6)})`;c.beginPath();c.arc(mx,gy-mr*1.05,mr*1.6,0,7);c.fill()}
  c.save();c.translate(mx,gy-mr*1.05+lift);c.rotate(wob);c.scale(-1,1);drawCreature(c,0,0,mr,M.s,tw.ph*3,tw.boss,M.el);c.restore();
  if(it==='dizzy'){c.fillStyle='#ffc531';for(let k=0;k<3;k++){const a=tw.ph*4+k*2.1;c.beginPath();c.arc(mx+Math.cos(a)*mr*.9,gy-mr*2.3+Math.sin(a)*mr*.2,5,0,7);c.fill()}}
- if(M.burnT){c.fillStyle='rgba(255,120,40,.8)';for(let k=0;k<4;k++){const yy=(tw.ph*60+k*20)%(mr*1.5);c.beginPath();c.arc(mx-mr*.6+k*mr*.4,gy-yy,3,0,7);c.fill()}}}
+ const cy=gy-mr*1.05;
+ if(M.burnT){for(let k=0;k<5;k++){const u=((tw.ph*.9+k/5)%1),fx=mx-mr*.8+k*mr*.4+Math.sin(tw.ph*6+k)*3,fy=cy+mr*.6-u*mr*1.8,z=(1-u)*mr*.16+2;c.fillStyle=`rgba(255,${120+u*100|0},40,${1-u})`;c.beginPath();c.moveTo(fx,fy-z*1.8);c.quadraticCurveTo(fx+z,fy,fx,fy+z);c.quadraticCurveTo(fx-z,fy,fx,fy-z*1.8);c.fill()}}
+ if(M.soak){c.fillStyle='rgba(90,180,255,.85)';for(let k=0;k<6;k++){const u=((tw.ph*.7+k/6)%1),dx=mx-mr*.9+k*mr*.36,dy=cy-mr*.2+u*mr*1.4;c.beginPath();c.moveTo(dx,dy-6);c.quadraticCurveTo(dx+4,dy+2,dx,dy+4);c.quadraticCurveTo(dx-4,dy+2,dx,dy-6);c.fill()}}
+ if(M.tangleNow){c.strokeStyle='rgba(70,190,90,.9)';c.lineWidth=4;for(let k=0;k<3;k++){c.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=.2){const rr=mr*(1.05+.08*Math.sin(a*5+tw.ph*2+k)),px=mx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr*.55+(k-1)*mr*.35;a?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+  c.fillStyle='#5fd67a';for(let k=0;k<5;k++){const a=k*1.3+tw.ph*.3;c.beginPath();c.ellipse(mx+Math.cos(a)*mr*1.1,cy+Math.sin(a)*mr*.6,6,3,a,0,7);c.fill()}}
+ if(M.crack>0){c.strokeStyle='rgba(40,25,10,.85)';c.lineWidth=3;const R=mul(M.s);for(let k=0;k<M.crack+1;k++){let px=mx+(R()-.5)*mr*.9,py=cy+(R()-.5)*mr*.8;c.beginPath();c.moveTo(px,py);for(let j=0;j<4;j++){px+=(R()-.5)*mr*.5;py+=(R()-.3)*mr*.35;c.lineTo(px,py)}c.stroke()}}
+ if(M.zap>0){c.strokeStyle=`rgba(255,230,80,${Math.min(1,M.zap*1.5)})`;c.lineWidth=3;for(let k=0;k<4;k++){const a=k*Math.PI/2+tw.ph*5;let px=mx+Math.cos(a)*mr*.4,py=cy+Math.sin(a)*mr*.4;c.beginPath();c.moveTo(px,py);for(let j=0;j<4;j++){px+=Math.cos(a)*mr*.25+(Math.random()-.5)*12;py+=Math.sin(a)*mr*.25+(Math.random()-.5)*12;c.lineTo(px,py)}c.stroke()}M.zap-=1/60}
+ for(const f of tw.ftx){const a=Math.max(0,1-f.t/1.4),fs=Math.max(18,mr*.55),y=Math.max(92+fs,cy-mr*1.25-f.t*28);c.font=`800 ${Math.round(fs)}px Fredoka,sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle=`rgba(10,15,40,${a})`;c.strokeText(f.s,mx,y);c.globalAlpha=a;c.fillStyle=f.col;c.fillText(f.s,mx,y);c.globalAlpha=1;c.textAlign='start'}}
 
 /* ---------- book, progress, settings ---------- */
 let relI=-1,bSel=null;

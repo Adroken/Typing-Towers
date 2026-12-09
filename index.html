@@ -197,7 +197,7 @@ header{background:var(--brand);color:#fff}
 .el{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font:700 12px/1.6 "Atkinson Hyperlegible",sans-serif;vertical-align:2px}
 .tc small{opacity:.95}.tint{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:grid;gap:2px;font-size:17px}
 .tint span{color:var(--mute)}.tint.heavy{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}.tint.dizzy{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 18%,var(--card))}.tint.charge{border-color:#f7a95c}
-.mb code{display:block;font:500 15px/1.4 "Atkinson Hyperlegible Mono",monospace;margin:4px 0;overflow-wrap:anywhere}.mb.cool,.mb.lock{opacity:.5;cursor:default}
+.mb code{display:block;font:500 15px/1.4 "Atkinson Hyperlegible Mono",monospace;margin:4px 0;overflow-wrap:anywhere}.warnu{color:var(--bad)!important;font-weight:700}.goodu{color:var(--good)!important;font-weight:700}.mb.cool,.mb.lock{opacity:.5;cursor:default}
 .fl{background:var(--sun);color:#141a3c;border-radius:4px;padding:0 3px;animation:fl .9s steps(2) infinite}@keyframes fl{50%{background:var(--ink);color:var(--bg)}}
 .chart{margin-top:18px}.chart summary{cursor:pointer;font:600 18px Fredoka,sans-serif;min-height:32px}.chart ul{padding-left:20px;margin:8px 0}.chart li{margin:4px 0}
 .vkb{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:2px solid var(--line);padding:8px max(8px,env(safe-area-inset-bottom)) 10px;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
@@ -707,11 +707,11 @@ function atbFor(it){const sp=spells(tw.c),ok=i=>tw.c.lv>=sp[i].lv,pick=(...ix)=>
   words=(i[0]+' '+(coach?i[1]:'')).split(/\s+/).length+2,read=words/2.5,react=1,
   need={attack:pick(0),charge:pick(0),heavy:pick(1,0),dizzy:pick(4,3,0),guard:pick(2,1,0),heal:pick(3,0)}[it]||pick(0),
   type=need.text.length/5/tw.w*60*1.25*(tw.t===0?1.2:1)*(tw.boss?.95:1);return read+react+type}
-const STAT=[{el:'fire',p:.35,tag:'BURNING!',past:'burning',col:'#ff8a3d',f:520,go:(M,st)=>{M.burnT=3;M.burn=Math.max(1,Math.round(st.atk*.3))}},
- {el:'water',p:.25,tag:'SOAKED!',past:'soaked',col:'#5ab4ff',f:440,go:M=>{M.soak=true}},
- {el:'storm',p:.22,tag:'SHOCKED!',past:'shocked',col:'#ffe14d',f:990,go:M=>{M.intent='dizzy';M.zap=.8;setAtb()}},
- {el:'stone',p:.2,tag:'CRACKED!',past:'cracked',col:'#d8b48a',f:220,go:M=>{M.crack=2}}];
-function floatT(s,col){tw.ftx.push({s,col,t:0})}
+const STAT=[{el:'fire',blk:'BURN BLOCKED',p:.35,tag:'BURNING!',past:'burning',col:'#ff8a3d',f:520,go:(M,st)=>{M.burnT=3;M.burn=Math.max(1,Math.round(st.atk*.3))}},
+ {el:'water',blk:'SOAK BLOCKED',p:.25,tag:'SOAKED!',past:'soaked',col:'#5ab4ff',f:440,go:M=>{M.soak=true}},
+ {el:'storm',blk:'SHOCK BLOCKED',p:.22,tag:'SHOCKED!',past:'shocked',col:'#ffe14d',f:990,go:M=>{M.intent='dizzy';M.zap=.8;setAtb()}},
+ {el:'stone',blk:'CRACK BLOCKED',p:.2,tag:'CRACKED!',past:'cracked',col:'#d8b48a',f:220,go:M=>{M.crack=2}}];
+function floatT(s,col){tw.ftx.push({s,col,t:0,row:tw.ftx.length})}
 function setAtb(){tw.atbMax=tw.atb=atbFor(tw.mon.intent);if(tw.mon.tangle>0){tw.atb*=1.35;tw.atbMax*=1.35;tw.mon.tangle--;tw.mon.tangleNow=true}else tw.mon.tangleNow=false;intentBox()}
 function intentBox(){const M=tw.mon,i=INT[M.intent],coach=tw.t===0||(tw.t===1&&(M.intent==='heavy'||M.intent==='dizzy'));let tip=i[1];
  if(M.intent==='heavy'&&!has('shield'))tip='Hit it hard and hope for the best! Shield unlocks at level 2.';
@@ -721,30 +721,29 @@ function intentBox(){const M=tw.mon,i=INT[M.intent],coach=tw.t===0||(tw.t===1&&(
 function startFight(){tw.phase='fight';tw.dealt=0;tw.mon.intent='attack';tw.atbMax=tw.atb=atbFor('attack')*1.25;intentBox();hp();showCards()}
 function showCards(){if(!tw||tw.phase!=='fight'||tw.ty||tw.anim)return;say('Type a spell! Start with any flashing key. Changed your mind? Press Esc to cancel.');$('#tyb').style.width='0';$('#tyh').textContent='';
  act('<div class="moves">'+spells(tw.c).map((m,i)=>{if(tw.c.lv<m.lv)return `<div class="mb lock"><b>${KIND[m.k]}</b><small>Unlocks at level ${m.lv}</small></div>`;const cd=tw.cd[i];
-  return `<button class="mb${cd?' cool':''}" data-move="${i}"${cd?' disabled':''}><b>${esc(m.name)} <small>${KIND[m.k]}</small></b><code>${cd?esc(m.text):`<span class="fl">${esc(m.text[0])}</span>${esc(m.text.slice(1))}`}</code>${cd?`<small>Resting: ready after ${cd} more monster move${cd>1?'s':''}</small>`:''}</button>`}).join('')+'</div>')}
+  return `<button class="mb${cd?' cool':''}" data-move="${i}"${cd?' disabled':''}><b>${esc(m.name)} <small>${KIND[m.k]}</small></b><code>${cd?esc(m.text):`<span class="fl">${esc(m.text[0])}</span>${esc(m.text.slice(1))}`}</code>${cd?`<small>Resting: ready after ${cd} more monster move${cd>1?'s':''}</small>`:m.k==='ult'&&tw.mon.intent!=='dizzy'?`<small class="warnu">Wait until it's dizzy for full power</small>`:m.k==='ult'?`<small class="goodu">It's dizzy: full power now!</small>`:''}</button>`}).join('')+'</div>')}
 function cast(i,typed){const m=spells(tw.c)[i];if(!m||tw.c.lv<m.lv||tw.cd[i]||tw.phase!=='fight'||tw.ty)return;tw.cd[i]=m.cd;tw.castI=i;act('');
  typer(m.text,Infinity,q=>castAnim(m,q));if(typed){tw.ty.ci=1;tw.ty.ok=1;gainXP(1);renderTy()}}
 const hz=e=>tw.els.includes(e),hs=e=>!tw.els.includes(e)?0:tw.els[0]===e?1:.5,atkEff=()=>Math.max(...tw.els.map(e=>eff(e,tw.mon.el))),defEff=()=>tw.els.reduce((a,e)=>a*eff(tw.mon.el,e),1);
-function resolve(m,q){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,st=tw.st,ps=[];
+function resolve(m,q){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,st=tw.st,ps=[],tail=[];
  if(m.k==='atk'||m.k==='ult'){let mult=m.m*q*(.9+Math.random()*.2)*atkEff(),intr=false;
   if(M.intent==='guard')mult*=.4;if(M.intent==='dizzy')mult*=1.5;if(m.k==='ult'&&M.intent!=='dizzy'){mult*=.25;intr=true}
   const crit=Math.random()<.3*hs('shadow');if(crit)mult*=1.8;if(M.crack>0){mult*=1.15;M.crack--}
   const d=q>0?Math.max(1,Math.round(st.atk*mult)):0,e=atkEff();M.hp=Math.max(0,M.hp-d);tw.dealt+=d;if(d)tw.hitM=.45;
-  ps.push(d?`${m.name} hits for ${d}`:`${m.name} missed`);
-  if(intr)ps.push(`but ${M.n} interrupts it! Ultimates only work at full power while it is dizzy`);
+  ps.push(!d?`${m.name} missed`:intr?`${m.name} was interrupted and only hit for ${d}. Save your Ultimate for when the monster is dizzy`:`${m.name} hits for ${d}`);if(intr&&d)floatT('INTERRUPTED!','#ff7d8e');
   if(crit&&d)ps.push('critical hit');if(d&&e>1)ps.push("super effective");if(d&&e<1)ps.push("not very effective");
   if(d&&M.intent==='guard')ps.push('the shell blocks most of it');
   if(crit&&d)floatT('CRITICAL!','#b9a8ff');
   if(d&&hz('leaf')){const a=Math.min(P.max-P.hp,Math.round(d*.25*hs('leaf')));if(a){P.hp+=a;ps.push(`drained ${a} health`)}}
   if(d&&M.hp>0){const boost=q*(m.k==='ult'?1.6:m.m>1?1.25:1);
    for(const S of STAT){if(!hz(S.el))continue;
-    if(M.el===S.el){if(!tw.imm[S.el]){tw.imm[S.el]=1;floatT('IMMUNE','#c9cde0');ps.push(`${ELS[S.el].nm} monsters can't be ${S.past}`)}continue}
+    if(M.el===S.el){if(!tw.imm[S.el]){tw.imm[S.el]=1;floatT(S.blk,'#c9cde0');tail.push(`(${S.blk[0]+S.blk.slice(1).toLowerCase().split(' ')[0]} didn't work: ${ELS[S.el].nm} monsters can't be ${S.past}.)`)}continue}
     if(S.el==='storm'&&(M.intent==='dizzy'||M.intent==='heavy'))continue;
     if(Math.random()<S.p*boost*hs(S.el)){S.go(M,st);floatT(S.tag,S.col);ps.push(`${M.n} is ${S.past}`);beep(S.f,.18,'triangle',.05)}}}
   beep(d?(m.k==='ult'&&!intr?1200:700):200,.15,'triangle')}
  else if(m.k==='heal'){const a=Math.min(P.max-P.hp,Math.round(P.max*.35*q*(1+.5*hs('water'))*(1+.25*hs('spirit'))));P.hp+=a;ps.push(`${tw.c.n} heals ${a} health`);beep(880,.2,'sine')}
  else{P.sh=Math.max(P.sh,Math.min(.95,(.75+.15*hs('stone'))*q));ps.push(`${tw.c.n} is shielded and will block ${Math.round(P.sh*100)}% of the next hit`);if(hz('spirit')){const a=Math.min(P.max-P.hp,Math.round(P.max*.1*hs('spirit')));P.hp+=a;if(a)ps.push(`and heals ${a}`)}beep(600,.2,'sine')}
- msg(ps.join(', ')+` (${Math.round(q*100)}% spell power).`);hp();
+ msg(ps.join(', ')+` (${Math.round(q*100)}% spell power).`+(tail.length?' '+tail.join(' '):''));hp();
  if(M.hp<=0){tw.phase='end';return setTimeout(win,500)}
  showCards()}
 function enemy(){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,ps=[],it=M.intent;let d=0;
@@ -820,7 +819,7 @@ function drawStage0(){const c=tcx,T=TOWERS[tw.t],g=c.createLinearGradient(0,0,0,
   c.fillStyle='#5fd67a';for(let k=0;k<5;k++){const a=k*1.3+tw.ph*.3;c.beginPath();c.ellipse(mx+Math.cos(a)*mr*1.1,cy+Math.sin(a)*mr*.6,6,3,a,0,7);c.fill()}}
  if(M.crack>0){c.strokeStyle='rgba(40,25,10,.85)';c.lineWidth=3;const R=mul(M.s);for(let k=0;k<M.crack+1;k++){let px=mx+(R()-.5)*mr*.9,py=cy+(R()-.5)*mr*.8;c.beginPath();c.moveTo(px,py);for(let j=0;j<4;j++){px+=(R()-.5)*mr*.5;py+=(R()-.3)*mr*.35;c.lineTo(px,py)}c.stroke()}}
  if(M.zap>0){c.strokeStyle=`rgba(255,230,80,${Math.min(1,M.zap*1.5)})`;c.lineWidth=3;for(let k=0;k<4;k++){const a=k*Math.PI/2+tw.ph*5;let px=mx+Math.cos(a)*mr*.4,py=cy+Math.sin(a)*mr*.4;c.beginPath();c.moveTo(px,py);for(let j=0;j<4;j++){px+=Math.cos(a)*mr*.25+(Math.random()-.5)*12;py+=Math.sin(a)*mr*.25+(Math.random()-.5)*12;c.lineTo(px,py)}c.stroke()}M.zap-=1/60}
- for(const f of tw.ftx){const a=Math.max(0,1-f.t/1.4),fs=Math.max(18,mr*.55),y=Math.max(92+fs,cy-mr*1.25-f.t*28);c.font=`800 ${Math.round(fs)}px Fredoka,sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle=`rgba(10,15,40,${a})`;c.strokeText(f.s,mx,y);c.globalAlpha=a;c.fillStyle=f.col;c.fillText(f.s,mx,y);c.globalAlpha=1;c.textAlign='start'}}
+ for(const f of tw.ftx){const a=Math.max(0,1-f.t/1.4),fs=Math.max(18,mr*.55),y=Math.max(92+fs,cy-mr*1.25-f.t*28)+(f.row||0)*(fs+8);c.font=`800 ${Math.round(fs)}px Fredoka,sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle=`rgba(10,15,40,${a})`;c.strokeText(f.s,mx,y);c.globalAlpha=a;c.fillStyle=f.col;c.fillText(f.s,mx,y);c.globalAlpha=1;c.textAlign='start'}}
 
 /* ---------- move animations ---------- */
 const ECOL={fire:['#ff7a2f','#ffd24a'],water:['#3aa0ff','#bfe6ff'],leaf:['#3fae4a','#b6f27a'],storm:['#ffe14d','#fff7c2'],stone:['#9a6b42','#d8b48a'],spirit:['#e07af0','#fff0ff'],shadow:['#5a3fd0','#c9b8ff']};

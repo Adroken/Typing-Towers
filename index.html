@@ -31,10 +31,11 @@ button,select,input{font:inherit;color:inherit}
 header{background:var(--brand);color:#fff}
 .hd{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 .logo{font:700 26px Fredoka,sans-serif;display:flex;gap:10px;align-items:center}.logo b{color:var(--sun)}
-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-nav button{min-height:44px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:#dfe4ff;font-weight:700;cursor:pointer}
-nav button[aria-current=page]{background:#fff;color:#1d2b85}
-.hpl{position:relative}.pchip{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.mwrap{position:relative;margin-left:auto}.mbtn{width:52px;height:46px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center}
+.mnav{position:absolute;right:0;top:calc(100% + 8px);z-index:20;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px;display:grid;gap:2px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.mnav button{text-align:left;min-height:46px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:var(--ink);font-weight:700;cursor:pointer;display:flex;gap:10px;align-items:center}
+.mnav button:hover{background:var(--key)}.mnav button[aria-current=page]{background:var(--brand);color:#fff}.mnav hr{border:0;border-top:2px solid var(--line);margin:6px 4px;width:auto}
+.hpl{position:relative}.pchip{max-width:min(24ch,46vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .pdrop{position:absolute;top:calc(100% + 8px);left:0;z-index:20;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px;min-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .plist{display:grid;gap:6px}.plist .pc{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pf{display:flex;gap:8px}#pf input{width:100%}
 .welc{position:fixed;inset:0;z-index:30;background:rgba(10,15,40,.65);display:grid;place-items:center;padding:16px}
@@ -47,9 +48,10 @@ nav button[aria-current=page]{background:#fff;color:#1d2b85}
 </style>
 <header><div class="hd"><div class="logo"><svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true"><rect x="1" y="3" width="34" height="24" rx="6" fill="#fff"/><rect x="5" y="8" width="5" height="5" rx="1.5" fill="#f07d9a"/><rect x="11.5" y="8" width="5" height="5" rx="1.5" fill="#f7a95c"/><rect x="18" y="8" width="5" height="5" rx="1.5" fill="#f3d04b"/><rect x="24.5" y="8" width="5" height="5" rx="1.5" fill="#4cc4b4"/><rect x="9" y="18" width="18" height="4" rx="2" fill="#b39cf2"/></svg>Typing <b>Towers</b></div>
 <div class="hpl"><button class="pc pchip" id="pmenu" aria-haspopup="true" aria-expanded="false"></button>
-<div id="pdrop" class="pdrop" hidden><span class="note">Who's typing?</span><div id="pls" class="plist"></div><form id="pf" hidden><input id="pn" maxlength="12" placeholder="Name" aria-label="Player name" autocomplete="off"><button class="btn go">Add</button></form></div></div>
-<nav id="nav"><button data-v="home">Lessons</button><button data-v="catch">Creature Catch</button><button data-v="book">Creature Book</button><button data-v="tower">Towers</button><button data-v="progress">Progress</button><button data-v="settings">Settings</button></nav></div></header>
-<div id="welc" class="welc" hidden><form id="wf" class="wcard"><h2>Welcome to Typing Towers!</h2><p>Who's typing?</p><input id="wn" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="off"><button class="btn go big">Let's go</button><p class="note">Each player keeps their own lessons, creatures and towers. You can add more players from the name button at the top.</p></form></div>
+<div id="pdrop" class="pdrop" hidden><span class="note">Who's typing?</span><div id="pls" class="plist"></div><form id="pf" hidden><input id="pn" maxlength="20" placeholder="Name" aria-label="Player name" autocomplete="off"><button class="btn go">Add</button></form></div></div>
+<div class="mwrap"><button class="mbtn" id="mbtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect y="1" width="26" height="3" rx="1.5" fill="currentColor"/><rect y="8.5" width="26" height="3" rx="1.5" fill="currentColor"/><rect y="16" width="26" height="3" rx="1.5" fill="currentColor"/></svg></button>
+<nav id="nav" class="mnav" hidden><button data-v="home">Lessons</button><button data-v="catch">Creature Catch</button><button data-v="book">Creature Book</button><button data-v="tower">Towers</button><button data-v="progress">Progress</button><hr><button data-v="settings"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.3-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg> Settings</button></nav></div></div></header>
+<div id="welc" class="welc" hidden><form id="wf" class="wcard"><h2>Welcome to Typing Towers!</h2><p>Who's typing?</p><input id="wn" maxlength="20" placeholder="Your name" aria-label="Your name" autocomplete="off"><button class="btn go big">Let's go</button><p class="note">Each player keeps their own lessons, creatures and towers. You can add more players from the name button at the top.</p></form></div>
 
 <main>
 
@@ -153,7 +155,11 @@ nav button[aria-current=page]{background:#fff;color:#1d2b85}
 </section>
 
 <style>
-.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.bk{display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}.bk:has(#bdet[hidden]){grid-template-columns:minmax(0,1fr)}
+.bdet{position:sticky;top:12px;display:grid;gap:8px;max-height:calc(100vh - 24px);overflow:auto}.bdet canvas{width:100%;height:150px}.bdet h3{font-family:"Atkinson Hyperlegible Mono",monospace;word-break:break-all}.bdet p{margin:0}
+.bdet h4{margin:8px 0 0;font:600 18px Fredoka,sans-serif}.dm{border-top:1px solid var(--line);padding:8px 0;display:grid;gap:3px}.dm small{color:var(--mute)}.dm code{font:500 15px/1.4 "Atkinson Hyperlegible Mono",monospace;overflow-wrap:anywhere;background:var(--key);border-radius:8px;padding:4px 8px}.dm.lock{opacity:.55}
+.book{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.cc{cursor:pointer}.cc.sel{outline:3px solid var(--brand);outline-offset:2px}
+@media(max-width:1100px){.book{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:820px){.bk{grid-template-columns:minmax(0,1fr)}.bdet{position:static;max-height:none}.book{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center}
 .cc canvas{width:100%;height:110px;display:block}
 .cc b{display:block;font:600 18px "Atkinson Hyperlegible Mono",monospace;word-break:break-all}.cc small{color:var(--mute)}
@@ -161,11 +167,12 @@ nav button[aria-current=page]{background:#fff;color:#1d2b85}
 </style>
 <section id="v-book" class="wrap" hidden>
 <h2 id="bt">Creature Book</h2><p class="note" id="bs"></p>
+<div class="bk"><aside id="bdet" class="panel bdet" hidden></aside><div class="bmain">
 <div class="bfil" id="bfil"><input id="bq" type="search" placeholder="Search names" aria-label="Search creature names">
 <div class="pbar" id="bel"></div>
 <div class="pbar" id="btg"><button class="pc" data-bt="fav">★ Favorites</button><button class="pc" data-bt="rare">Gold</button><button class="pc" data-bt="dia">◆ Diamond</button><button class="pc" data-bt="tr">Trained (level 2+)</button>
 <label class="note" style="display:flex;gap:8px;align-items:center;margin-left:auto">Sort<select id="bsort"><option value="new">Newest</option><option value="lv">Highest level</option><option value="pow">Strongest</option><option value="len">Longest name</option><option value="c">Most caught</option><option value="az">A to Z</option></select></label></div></div>
-<div id="book" class="book"></div>
+<div id="book" class="book"></div></div></div>
 </section>
 
 <style>
@@ -361,12 +368,13 @@ function makeLines(i){
 
 /* ---------- creatures ---------- */
 function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function fixQ(s,L){if(!s.includes('q')&&!s.includes('Q'))return s;if(L.includes('u'))return s.replace(/([qQ])(?!u)/g,'$1u');const o=L.filter(c=>c!=='q');return s.replace(/q/g,()=>o.length?rnd(o):'k').replace(/Q/g,()=>(o.length?rnd(o):'k').toUpperCase())}
 function makeName(set,cap,rare){
  const L=[...new Set(set.replace(/[^a-z]/g,''))];const v=L.filter(c=>'aeiouy'.includes(c)),c=L.filter(x=>!'aeiouy'.includes(x));
  const n=(rare?5:3)+(Math.random()*3|0);let s='';
  if(v.length&&c.length){let useV=Math.random()<.3;for(let j=0;j<n;j++){s+=useV?rnd(v):rnd(c);useV=Math.random()<.25?useV:!useV}}
  else for(let j=0;j<n;j++)s+=rnd(L.length?L:['f','j']);
- return cap?s[0].toUpperCase()+s.slice(1):s}
+ s=fixQ(s,L);return cap?s[0].toUpperCase()+s.slice(1):s}
 const elOf=n=>LEL[(n||'f')[0].toLowerCase()]||'fire';
 const hashStr=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 function rr(c,x,y,w,h,a){c.beginPath();c.moveTo(x+a,y);c.arcTo(x+w,y,x+w,y+h,a);c.arcTo(x+w,y+h,x,y+h,a);c.arcTo(x,y+h,x,y,a);c.arcTo(x,y,x+w,y,a);c.closePath()}
@@ -458,7 +466,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.players))S={players:[],cur:null,set:{pass:90,kb:1,hands:1,sound:1}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cur=()=>S.players.find(p=>p.id===S.cur)||null;
-function addPlayer(name){const p={id:'p'+Date.now().toString(36),name:(name.trim()||'Player '+(S.players.length+1)).slice(0,12),prog:{},book:[],best:0,all:false};S.players.push(p);S.cur=p.id;save();return p}
+function addPlayer(name){const p={id:'p'+Date.now().toString(36),name:(name.trim()||'Player '+(S.players.length+1)).slice(0,20),prog:{},book:[],best:0,all:false};S.players.push(p);S.cur=p.id;save();return p}
 const stars=(p,i)=>p&&p.prog[i]?p.prog[i].s:0;
 const unlocked=(p,i)=>i===0||(p&&(p.all||stars(p,i-1)>0));
 function nextLesson(p){for(let i=0;i<LESSONS.length;i++)if(!stars(p,i)&&unlocked(p,i))return i;return LESSONS.length-1}
@@ -670,7 +678,7 @@ function msg(t){tw.log.push(t);$('#tmsg').innerHTML=tw.log.slice(-2).map(esc).jo
 const act=h=>{$('#tact').innerHTML=h};
 function startFloor(t,f){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t],boss=f===2,mel=boss?T.els[0]:rnd(T.els);
  const ML=[1,3,5,7,9][t]+f+(boss?1:0),FAC=Math.min(1.5,Math.max(.8,1+.06*(ML-c.lv))),HT=[[4,4.5,6.2],[5,5.5,8.5],[5.5,6,9.2],[6,6.5,9.8],[6.5,7,10.2]][t][f],PCT=[.13,.17,.19,.2,.21][t]*(boss?(t?1.15:1):1);
- let mn=makeName('abcdefghijklmnopqrstuvwxyz',false,boss);mn=rnd([...ELS[mel].l]).toUpperCase()+mn.slice(1);
+ let mn=makeName('abcdefghijklmnopqrstuvwxyz',false,boss);mn=fixQ(rnd([...ELS[mel].l]).toUpperCase()+mn.slice(1),[...'abcdefghijklmnopqrstuvwxyz']);
  tw={t,f,boss,c,st,w:Math.max(T.w,p.spd||0),el:elsOf(c)[0],els:elsOf(c),voc:p.vocab||0,phase:'ready',log:[],cd:[0,0,0,0,0],dealt:0,
   pet:{hp:st.hp,max:st.hp,sh:0},mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FAC)),intent:'attack',burn:0,burnT:0,soak:false},
   ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0};
@@ -788,7 +796,17 @@ function drawStage(){if(!TW||!tw)return;const c=tcx,T=TOWERS[tw.t],g=c.createLin
  if(M.burnT){c.fillStyle='rgba(255,120,40,.8)';for(let k=0;k<4;k++){const yy=(tw.ph*60+k*20)%(mr*1.5);c.beginPath();c.arc(mx-mr*.6+k*mr*.4,gy-yy,3,0,7);c.fill()}}}
 
 /* ---------- book, progress, settings ---------- */
-let relI=-1;
+let relI=-1,bSel=null;
+const SLOT=[['Home row keys','Deals damage.'],['Bottom row keys and , . /','Blocks most of the next hit. Lasts until something hits you.'],['Top row keys','Heals about a third of your health.'],['Numbers and Shift symbols','Deals almost double damage.'],['Capitals, quotes and punctuation','Triple damage, but only full power while the monster is dizzy.']];
+function renderDetail(p,b){const d=$('#bdet');if(!p||!b.length){d.hidden=true;return}let x=b.find(y=>y.n===bSel);if(!x){x=b.find(y=>y.n===p.partner)||b[0];bSel=x.n}
+ const s=stat(x),lv=x.lv||1,els=elsOf(x),beats=els.map(e=>ELS[e].beats),weak=Object.keys(ELS).filter(k=>els.some(e=>ELS[k].beats===e));
+ d.hidden=false;d.innerHTML=`<canvas id="bdc"></canvas><h3>${esc(x.n)}</h3><div>${x.dm?'<span class="dgem">◆ Diamond</span> ':x.r?'<b style="color:#c99400">Gold</b> ':''}${chips(x)}${x.n===p.partner?' <span class="note">· your partner</span>':''}</div>
+ <p>Level <b>${lv}</b>${lv<10?` · ${x.xp||0} of ${need(lv)} XP`:' · max level'}</p><div class="xpb"><i style="width:${lv<10?(x.xp||0)/need(lv)*100:100}%"></i></div>
+ <p class="note">Health ${s.hp} · Attack ${s.atk} · Defense ${s.def}</p>
+ ${els.map(e=>`<p><b>${ELS[e].nm} power:</b> ${ELS[e].pas}</p>`).join('')}
+ <p class="note">Strong against ${[...new Set(beats)].map(chip).join(' ')}${weak.length?` · weak against ${weak.map(chip).join(' ')}`:''}</p>
+ <h4>Moves</h4>${spells(x).map((m,i)=>{const lk=lv<m.lv;return `<div class="dm${lk?' lock':''}"><b>${esc(m.name)} <small>${KIND[m.k]}${lk?` · unlocks at level ${m.lv}`:''}</small></b><small>${SLOT[i][1]}${m.cd?` Rests for ${m.cd} monster move${m.cd>1?'s':''}.`:''}</small><small>Uses: ${SLOT[i][0]} · ${m.text.length} keys</small><code>${esc(m.text)}</code></div>`}).join('')}`;
+ creatureCanvas($('#bdc'),x)}
 function renderBook(){const p=cur(),b=p?p.book:[];if(p&&b.length&&!b.some(x=>x.n===p.partner))p.partner=b[0].n;if(p){const pc=b.find(x=>x.n===p.partner);if(pc&&!pc.fav){pc.fav=true;save()}}
  const F=S.bf=Object.assign({el:'all',fav:0,rare:0,dia:0,tr:0,sort:'new',q:''},S.bf);$('#bt').textContent=p?`${p.name}'s Creature Book`:'Creature Book';
  $('#bfil').hidden=!b.length;$('#bq').value=F.q;$('#bsort').value=F.sort;
@@ -799,8 +817,8 @@ function renderBook(){const p=cur(),b=p?p.book:[];if(p&&b.length&&!b.some(x=>x.n
  let list=b.map((x,i)=>({x,i})).filter(({x})=>(F.el==='all'||elsOf(x).includes(F.el))&&(!F.fav||x.fav)&&(!F.rare||x.r)&&(!F.dia||x.dm)&&(!F.tr||(x.lv||1)>1)&&(!q||x.n.toLowerCase().includes(q)));
  const so={new:(a,c)=>a.i-c.i,lv:(a,c)=>((c.x.lv||1)-(a.x.lv||1))||((c.x.xp||0)-(a.x.xp||0)),pow:(a,c)=>pow(c.x)-pow(a.x),len:(a,c)=>c.x.n.length-a.x.n.length,c:(a,c)=>c.x.c-a.x.c,az:(a,c)=>a.x.n.localeCompare(c.x.n)}[F.sort];list.sort(so);
  $('#bs').textContent=b.length?`${b.length} kind${b.length===1?'':'s'} of creature found${list.length<b.length?`, showing ${list.length}`:''}. Gold cards are rare. Diamond cards are even rarer and have two elements. Tap ★ to make a favorite. Your partner and starred creatures can't be released.`:'No creatures yet. Pass a lesson or play Creature Catch to find your first one.';
- $('#book').innerHTML=list.length?list.map(({x,i})=>{const s=stat(x),pt=x.n===p.partner;return `<div class="cc${x.dm?' dia':x.r?' rare':''}${pt?' ptn':''}"><button class="fv" data-fav="${i}" aria-pressed="${!!x.fav}" aria-label="Favorite ${esc(x.n)}">★</button><canvas data-i="${i}"></canvas><b>${esc(x.n)}</b>${x.dm?'<small class="dgem">◆ Diamond</small><br>':''}${chips(x)}<br><small><b style="font:inherit;display:inline">Level ${s.lv}</b>${s.lv<10&&x.xp?` · ${x.xp}/${need(s.lv)} XP`:''}<br><span class="nw">HP ${s.hp}</span> · <span class="nw">ATK ${s.atk}</span> · <span class="nw">DEF ${s.def}</span><br>caught ${x.c}×</small>${relI===i?`<div class="cbr"><span>Release ${esc(x.n)} back into the wild?</span><button class="btn warn" data-relyes="${i}">Yes, release</button><button class="btn" data-relno="1">Keep</button></div>`:`<div class="cbr"><button class="btn${pt?' go':''}" data-partner="${i}">${pt?'Partner':'Make partner'}</button><button class="btn rel" data-rel="${i}"${pt||x.fav?` disabled title="${pt?'Your partner':'Starred creatures'} can't be released"`:''}>Release</button></div>`}</div>`}).join(''):(b.length?'<p class="note">No creatures match these filters.</p>':'');
- $$('#book canvas').forEach(cv=>creatureCanvas(cv,b[+cv.dataset.i]))}
+ $('#book').innerHTML=list.length?list.map(({x,i})=>{const s=stat(x),pt=x.n===p.partner;return `<div class="cc${x.dm?' dia':x.r?' rare':''}${pt?' ptn':''}${x.n===bSel?' sel':''}" data-sel="${i}"><button class="fv" data-fav="${i}" aria-pressed="${!!x.fav}" aria-label="Favorite ${esc(x.n)}">★</button><canvas data-i="${i}"></canvas><b>${esc(x.n)}</b>${x.dm?'<small class="dgem">◆ Diamond</small><br>':''}${chips(x)}<br><small><b style="font:inherit;display:inline">Level ${s.lv}</b>${s.lv<10&&x.xp?` · ${x.xp}/${need(s.lv)} XP`:''}<br><span class="nw">HP ${s.hp}</span> · <span class="nw">ATK ${s.atk}</span> · <span class="nw">DEF ${s.def}</span></small>${relI===i?`<div class="cbr"><span>Release ${esc(x.n)} back into the wild?</span><button class="btn warn" data-relyes="${i}">Yes, release</button><button class="btn" data-relno="1">Keep</button></div>`:`<div class="cbr"><button class="btn${pt?' go':''}" data-partner="${i}">${pt?'Partner':'Make partner'}</button><button class="btn rel" data-rel="${i}"${pt||x.fav?` disabled title="${pt?'Your partner':'Starred creatures'} can't be released"`:''}>Release</button></div>`}</div>`}).join(''):(b.length?'<p class="note">No creatures match these filters.</p>':'');
+ $$('#book canvas').forEach(cv=>creatureCanvas(cv,b[+cv.dataset.i]));renderDetail(p,b)}
 function renderProgress(){const p=cur();$('#pt').textContent=p?`${p.name}'s progress`:'Progress';
  const passed=LESSONS.filter((_,i)=>stars(p,i)).length,tot=LESSONS.reduce((a,_,i)=>a+stars(p,i),0),bw=Math.max(0,...LESSONS.map((_,i)=>p&&p.prog[i]?p.prog[i].w:0));
  $('#sum').innerHTML=[[passed+' of '+LESSONS.length,'lessons passed'],[tot,'stars earned'],[bw,'best words a minute'],[p?p.book.length:0,'creature kinds found']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
@@ -822,7 +840,7 @@ document.addEventListener('pointerdown',e=>{const k=e.target.closest('#kbL .k,#v
  let ch=key==='enter'?'Enter':key==='bksp'||key==='tab'||key==='caps'?null:key;if(!ch)return;
  if(vShift&&ch.length===1&&ch!==' '){ch=SHL[ch]||ch.toUpperCase();vShift=false;$$('.k[data-k^=shift]').forEach(x=>x.classList.remove('sh'))}
  route({key:ch,preventDefault(){},getModifierState(){return false}})});
-document.addEventListener('click',e=>{audio();if(!e.target.closest('.hpl')){$('#pdrop').hidden=true;$('#pmenu').setAttribute('aria-expanded','false')}const t=e.target.closest('button,[data-act],#paused,#tpause');if(!t)return;
+document.addEventListener('click',e=>{audio();if(!e.target.closest('.mwrap')){$('#nav').hidden=true;$('#mbtn').setAttribute('aria-expanded','false')}if(!e.target.closest('.hpl')){$('#pdrop').hidden=true;$('#pmenu').setAttribute('aria-expanded','false')}const t=e.target.closest('button,[data-act],#paused,#tpause,[data-sel]');if(!t)return;
  if(t.id==='paused'){t.hidden=true;return}
  if(t.id==='tpause'){t.hidden=true;if(tw){tw.paused=false;tw.last=0}return}
  if(t.dataset.tower){const d=cur().tw[+t.dataset.tower]||0;return startFloor(+t.dataset.tower,d>=3?0:d)}
@@ -832,11 +850,13 @@ document.addEventListener('click',e=>{audio();if(!e.target.closest('.hpl')){$('#
  if(t.dataset.bel){S.bf.el=t.dataset.bel;save();return renderBook()}
  if(t.dataset.bt){S.bf[t.dataset.bt]=S.bf[t.dataset.bt]?0:1;save();return renderBook()}
  if(t.dataset.voc){cur().vocab=+t.dataset.voc;save();return renderTower()}
+ if(t.dataset.sel&&!e.target.closest('button')){bSel=cur().book[+t.dataset.sel].n;renderBook();if(innerWidth<=820)$('#bdet').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(t.dataset.rel){relI=+t.dataset.rel;return renderBook()}
  if(t.dataset.relno){relI=-1;return renderBook()}
  if(t.dataset.relyes){const p=cur(),i=+t.dataset.relyes,c=p.book[i];relI=-1;if(c&&c.n!==p.partner&&!c.fav){p.book.splice(i,1);save();toast(c.n+' was released. Bye!')}return renderBook()}
  if(t.dataset.partner){const p=cur(),c=p.book[+t.dataset.partner];p.partner=c.n;c.fav=true;relI=-1;save();toast(c.n+' is your partner now.');return renderBook()}
- if(t.dataset.v&&t.closest('#nav'))return show(t.dataset.v);
+ if(t.id==='mbtn'){const n=$('#nav');n.hidden=!n.hidden;t.setAttribute('aria-expanded',String(!n.hidden));return}
+ if(t.dataset.v&&t.closest('#nav')){$('#nav').hidden=true;$('#mbtn').setAttribute('aria-expanded','false');return show(t.dataset.v)}
  if(t.dataset.v2)return show(t.dataset.v2);
  if(t.id==='pmenu'){const d=$('#pdrop');d.hidden=!d.hidden;$('#pf').hidden=true;t.setAttribute('aria-expanded',String(!d.hidden));return}
  if(t.dataset.p){S.cur=t.dataset.p;$('#pdrop').hidden=true;save();return show(view==='lesson'?'home':view)}

@@ -31,7 +31,8 @@ button,select,input{font:inherit;color:inherit}
 header{background:var(--brand);color:#fff}
 .hd{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 .logo{font:700 26px Fredoka,sans-serif;display:flex;gap:10px;align-items:center}.logo b{color:var(--sun)}
-.mwrap{position:relative;margin-left:auto}.mbtn{width:52px;height:46px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center}
+.mwrap{position:relative;margin-left:auto}.mbtn{height:46px;padding:0 14px 0 18px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:flex;gap:14px;align-items:center;font-weight:700;font-size:16px}.mbtn:hover{background:rgba(255,255,255,.24)}
+#mcur{white-space:nowrap}
 .mnav{position:absolute;right:0;top:calc(100% + 8px);z-index:20;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px;display:grid;gap:2px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .mnav button{text-align:left;min-height:46px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:var(--ink);font-weight:700;cursor:pointer;display:flex;gap:10px;align-items:center}
 .mnav button:hover{background:var(--key)}.mnav button[aria-current=page]{background:var(--brand);color:#fff}.mnav hr{border:0;border-top:2px solid var(--line);margin:6px 4px;width:auto}
@@ -49,7 +50,7 @@ header{background:var(--brand);color:#fff}
 <header><div class="hd"><div class="logo"><svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true"><rect x="1" y="3" width="34" height="24" rx="6" fill="#fff"/><rect x="5" y="8" width="5" height="5" rx="1.5" fill="#f07d9a"/><rect x="11.5" y="8" width="5" height="5" rx="1.5" fill="#f7a95c"/><rect x="18" y="8" width="5" height="5" rx="1.5" fill="#f3d04b"/><rect x="24.5" y="8" width="5" height="5" rx="1.5" fill="#4cc4b4"/><rect x="9" y="18" width="18" height="4" rx="2" fill="#b39cf2"/></svg>Typing <b>Towers</b></div>
 <div class="hpl"><button class="pc pchip" id="pmenu" aria-haspopup="true" aria-expanded="false"></button>
 <div id="pdrop" class="pdrop" hidden><span class="note">Who's typing?</span><div id="pls" class="plist"></div><form id="pf" hidden><input id="pn" maxlength="20" placeholder="Name" aria-label="Player name" autocomplete="off"><button class="btn go">Add</button></form></div></div>
-<div class="mwrap"><button class="mbtn" id="mbtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect y="1" width="26" height="3" rx="1.5" fill="currentColor"/><rect y="8.5" width="26" height="3" rx="1.5" fill="currentColor"/><rect y="16" width="26" height="3" rx="1.5" fill="currentColor"/></svg></button>
+<div class="mwrap"><button class="mbtn" id="mbtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span id="mcur">Lessons</span><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect y="1" width="26" height="3" rx="1.5" fill="currentColor"/><rect y="8.5" width="26" height="3" rx="1.5" fill="currentColor"/><rect y="16" width="26" height="3" rx="1.5" fill="currentColor"/></svg></button>
 <nav id="nav" class="mnav" hidden><button data-v="home">Lessons</button><button data-v="catch">Creature Catch</button><button data-v="book">Creature Book</button><button data-v="tower">Towers</button><button data-v="progress">Progress</button><hr><button data-v="settings"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.3-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg> Settings</button></nav></div></div></header>
 <div id="welc" class="welc" hidden><form id="wf" class="wcard"><h2>Welcome to Typing Towers!</h2><p>Who's typing?</p><input id="wn" maxlength="20" placeholder="Your name" aria-label="Your name" autocomplete="off"><button class="btn go big">Let's go</button><p class="note">Each player keeps their own lessons, creatures and towers. You can add more players from the name button at the top.</p></form></div>
 
@@ -484,10 +485,16 @@ function show(v){
  if(view==='catch'&&v!=='catch'&&game)game.live=false;
  if(v!=='tower')tw=null;
  if(v!=='lesson')run=null;
- view=v;for(const s of $$('main>section'))s.hidden=s.id!=='v-'+v;
+ view=v;$('#mcur').textContent=({home:'Lessons',lesson:'Lessons',catch:'Creature Catch',book:'Creature Book',tower:'Towers',progress:'Progress',settings:'Settings'})[v]||'';for(const s of $$('main>section'))s.hidden=s.id!=='v-'+v;
  $$('#nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v||(v==='lesson'&&b.dataset.v==='home')));
  $$('#nav button[aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
  renderPlayers();setTimeout(tapUI);({home:renderHome,catch:renderCatch,book:renderBook,tower:renderTower,progress:renderProgress,settings:renderSettings}[v]||(()=>{}))()}
+function menuAnim(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+ const lab=$('#mcur').getBoundingClientRect(),items=$$('#nav button,#nav hr'),curB=$('#nav button[aria-current]');
+ items.forEach((el,k)=>{if(el===curB)return;el.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:220,delay:60+k*28,easing:'ease-out',fill:'backwards'})});
+ $('#nav').animate([{opacity:0,clipPath:'inset(0 0 100% 0 round 16px)'},{opacity:1,clipPath:'inset(0 0 0 0 round 16px)'}],{duration:260,easing:'ease-out'});
+ if(curB){const b=curB.getBoundingClientRect(),dx=lab.left-b.left-14,dy=lab.top+lab.height/2-(b.top+b.height/2);
+  curB.animate([{transform:`translate(${dx}px,${dy}px)`,background:'transparent',color:'#fff'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'})}}
 function renderPlayers(){const p=cur();$('#pmenu').textContent=(p?p.name:'Players')+' ▾';
  $('#pls').innerHTML=S.players.map(p=>`<button class="pc" data-p="${esc(p.id)}" aria-pressed="${p.id===S.cur}">${esc(p.name)}</button>`).join('')+'<button class="pc" id="addP">+ Add player</button>';
  const w=$('#welc');if(!S.players.length&&w.hidden){w.hidden=false;setTimeout(()=>$('#wn').focus(),50)}else if(S.players.length)w.hidden=true}
@@ -855,7 +862,7 @@ document.addEventListener('click',e=>{audio();if(!e.target.closest('.mwrap')){$(
  if(t.dataset.relno){relI=-1;return renderBook()}
  if(t.dataset.relyes){const p=cur(),i=+t.dataset.relyes,c=p.book[i];relI=-1;if(c&&c.n!==p.partner&&!c.fav){p.book.splice(i,1);save();toast(c.n+' was released. Bye!')}return renderBook()}
  if(t.dataset.partner){const p=cur(),c=p.book[+t.dataset.partner];p.partner=c.n;c.fav=true;relI=-1;save();toast(c.n+' is your partner now.');return renderBook()}
- if(t.id==='mbtn'){const n=$('#nav');n.hidden=!n.hidden;t.setAttribute('aria-expanded',String(!n.hidden));return}
+ if(t.id==='mbtn'){const n=$('#nav');n.hidden=!n.hidden;t.setAttribute('aria-expanded',String(!n.hidden));if(!n.hidden)menuAnim();return}
  if(t.dataset.v&&t.closest('#nav')){$('#nav').hidden=true;$('#mbtn').setAttribute('aria-expanded','false');return show(t.dataset.v)}
  if(t.dataset.v2)return show(t.dataset.v2);
  if(t.id==='pmenu'){const d=$('#pdrop');d.hidden=!d.hidden;$('#pf').hidden=true;t.setAttribute('aria-expanded',String(!d.hidden));return}

@@ -612,10 +612,10 @@ function endGame(){const g=game,p=cur();g.live=false;$('#apb').hidden=true;const
 /* ---------- partner, stats, elements, towers ---------- */
 const ELS={
 fire:{nm:'Fire',hue:12,col:'#d9512a',l:'frbh',beats:'leaf',mod:[.9,1.2,1],pas:'Attacks can set the monster on fire, so it burns each time it moves. Fire monsters can\'t burn.'},
-water:{nm:'Water',hue:205,col:'#2f86d6',l:'waou',beats:'fire',mod:[1.05,1,1],pas:'Heals are 50% stronger, and attacks can soak the monster so its next hit is weaker. Water monsters can\'t be soaked.'},
+water:{nm:'Water',hue:205,col:'#2f86d6',l:'waou',beats:'fire',mod:[1.05,1,1],pas:'Heals are 50% stronger, and attacks sometimes soak the monster so its next hit is a little weaker. Water monsters can\'t be soaked.'},
 leaf:{nm:'Leaf',hue:110,col:'#3a9a36',l:'lgmp',beats:'stone',mod:[1.1,1,1],pas:'Attacks drain health: your partner heals a quarter of the damage it deals.'},
 storm:{nm:'Storm',hue:52,col:'#b8940a',l:'stzv',beats:'water',mod:[1,1.1,1],pas:'Attacks can shock the monster and make it dizzy, cancelling whatever it was about to do. Storm monsters can\'t be shocked.'},
-stone:{nm:'Stone',hue:30,col:'#8a6440',l:'dkcq',beats:'storm',mod:[1.2,.95,1.4],pas:'Extra tough. Shields block more and bounce damage back, and attacks can crack the monster\'s armor so it takes extra damage. Stone monsters can\'t be cracked.'},
+stone:{nm:'Stone',hue:30,col:'#8a6440',l:'dkcq',beats:'storm',mod:[1.2,.95,1.4],pas:'Extra tough. Shields block more and bounce damage back, and attacks sometimes crack the monster\'s armor so it takes a little extra damage. Stone monsters can\'t be cracked.'},
 spirit:{nm:'Spirit',hue:300,col:'#b04ec2',l:'eiy',beats:'shadow',mod:[1,1,1.1],pas:'Heals a little every turn, and shields also restore health.'},
 shadow:{nm:'Shadow',hue:255,col:'#5a49cc',l:'jxn',beats:'spirit',mod:[.95,1.15,.85],pas:'Sneaky: attacks often land critical hits for big damage.'}};
 const LEL={};for(const k in ELS)for(const c of ELS[k].l)LEL[c]=k;
@@ -707,9 +707,9 @@ function atbFor(it){const sp=spells(tw.c),ok=i=>tw.c.lv>=sp[i].lv,pick=(...ix)=>
   need={attack:pick(0),charge:pick(0),heavy:pick(1,0),dizzy:pick(4,3,0),guard:pick(2,1,0),heal:pick(3,0)}[it]||pick(0),
   type=need.text.length/5/tw.w*60*1.25*(tw.t===0?1.2:1)*(tw.boss?.95:1);return read+react+type}
 const STAT=[{el:'fire',p:.35,tag:'BURNING!',past:'burning',col:'#ff8a3d',f:520,go:(M,st)=>{M.burnT=3;M.burn=Math.max(1,Math.round(st.atk*.3))}},
- {el:'water',p:.4,tag:'SOAKED!',past:'soaked',col:'#5ab4ff',f:440,go:M=>{M.soak=true}},
+ {el:'water',p:.25,tag:'SOAKED!',past:'soaked',col:'#5ab4ff',f:440,go:M=>{M.soak=true}},
  {el:'storm',p:.22,tag:'SHOCKED!',past:'shocked',col:'#ffe14d',f:990,go:M=>{M.intent='dizzy';M.zap=.8;setAtb()}},
- {el:'stone',p:.3,tag:'CRACKED!',past:'cracked',col:'#d8b48a',f:220,go:M=>{M.crack=3}}];
+ {el:'stone',p:.2,tag:'CRACKED!',past:'cracked',col:'#d8b48a',f:220,go:M=>{M.crack=2}}];
 function floatT(s,col){tw.ftx.push({s,col,t:0})}
 function setAtb(){tw.atbMax=tw.atb=atbFor(tw.mon.intent);if(tw.mon.tangle>0){tw.atb*=1.35;tw.atbMax*=1.35;tw.mon.tangle--;tw.mon.tangleNow=true}else tw.mon.tangleNow=false;intentBox()}
 function intentBox(){const M=tw.mon,i=INT[M.intent],coach=tw.t===0||(tw.t===1&&(M.intent==='heavy'||M.intent==='dizzy'));let tip=i[1];
@@ -727,7 +727,7 @@ const hz=e=>tw.els.includes(e),atkEff=()=>Math.max(...tw.els.map(e=>eff(e,tw.mon
 function resolve(m,q){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,st=tw.st,ps=[];
  if(m.k==='atk'||m.k==='ult'){let mult=m.m*q*(.9+Math.random()*.2)*atkEff(),intr=false;
   if(M.intent==='guard')mult*=.4;if(M.intent==='dizzy')mult*=1.5;if(m.k==='ult'&&M.intent!=='dizzy'){mult*=.35;intr=true}
-  const crit=hz('shadow')&&Math.random()<.3;if(crit)mult*=1.8;if(M.crack>0){mult*=1.25;M.crack--}
+  const crit=hz('shadow')&&Math.random()<.3;if(crit)mult*=1.8;if(M.crack>0){mult*=1.15;M.crack--}
   const d=q>0?Math.max(1,Math.round(st.atk*mult)):0,e=atkEff();M.hp=Math.max(0,M.hp-d);tw.dealt+=d;if(d)tw.hitM=.45;
   ps.push(d?`${m.name} hits for ${d}`:`${m.name} missed`);
   if(intr)ps.push(`but ${M.n} interrupts it! Ultimates only work at full power while it is dizzy`);
@@ -749,7 +749,7 @@ function resolve(m,q){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,
 function enemy(){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,ps=[],it=M.intent;let d=0;
  if(M.burnT>0){M.hp=Math.max(0,M.hp-M.burn);M.burnT--;ps.push(`${M.n} takes ${M.burn} burn damage`)}
  if(M.hp<=0){msg(ps.join(', ')+'.');hp();tw.phase='end';return setTimeout(win,500)}
- const hit=x=>{let v=Math.max(1,Math.round(M.atk*x*(.85+Math.random()*.3)*defEff()*(hz('stone')?.85:1)));if(M.soak){v=Math.round(v*.7);M.soak=false}
+ const hit=x=>{let v=Math.max(1,Math.round(M.atk*x*(.85+Math.random()*.3)*defEff()*(hz('stone')?.85:1)));if(M.soak){v=Math.round(v*.85);M.soak=false}
   if(P.sh){const b=Math.round(v*P.sh);v-=b;if(hz('stone')&&b){const r=Math.max(1,Math.round(b*.3));M.hp=Math.max(0,M.hp-r);ps.push(`the stone shield bounces ${r} back`)}ps.push(`the shield blocked ${b}`);P.sh=0}return v};
  if(it==='attack'){d=hit(1);ps.unshift(`${M.n} attacks for ${d}`)}
  else if(it==='heavy'){d=hit(2.6);ps.unshift(`${M.n} SLAMS for ${d}`)}

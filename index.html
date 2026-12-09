@@ -719,10 +719,10 @@ function intentBox(){const M=tw.mon,i=INT[M.intent],coach=tw.t===0||(tw.t===1&&(
  if(M.intent==='guard'&&!has('heal')&&!has('shield'))tip='Your attacks are weak right now, but keep going!';
  const b=$('#tint');b.className='tint '+M.intent;b.innerHTML=`<b>${esc(M.n)} ${i[0]}</b>${coach?`<span>Tip: ${esc(tip)}</span>`:''}<div class="atb" aria-hidden="true"><i id="atbI" style="width:${Math.max(0,tw.atb/tw.atbMax*100)}%"></i></div>`;b.hidden=false}
 function startFight(){tw.phase='fight';tw.dealt=0;tw.mon.intent='attack';tw.atbMax=tw.atb=atbFor('attack')*1.25;intentBox();hp();showCards()}
-function showCards(){if(!tw||tw.phase!=='fight'||tw.ty||tw.anim)return;say('Type a spell! Start with any flashing key.');$('#tyb').style.width='0';$('#tyh').textContent='';
+function showCards(){if(!tw||tw.phase!=='fight'||tw.ty||tw.anim)return;say('Type a spell! Start with any flashing key. Changed your mind? Press Esc to cancel.');$('#tyb').style.width='0';$('#tyh').textContent='';
  act('<div class="moves">'+spells(tw.c).map((m,i)=>{if(tw.c.lv<m.lv)return `<div class="mb lock"><b>${KIND[m.k]}</b><small>Unlocks at level ${m.lv}</small></div>`;const cd=tw.cd[i];
   return `<button class="mb${cd?' cool':''}" data-move="${i}"${cd?' disabled':''}><b>${esc(m.name)} <small>${KIND[m.k]}</small></b><code>${cd?esc(m.text):`<span class="fl">${esc(m.text[0])}</span>${esc(m.text.slice(1))}`}</code>${cd?`<small>Resting: ready after ${cd} more monster move${cd>1?'s':''}</small>`:''}</button>`}).join('')+'</div>')}
-function cast(i,typed){const m=spells(tw.c)[i];if(!m||tw.c.lv<m.lv||tw.cd[i]||tw.phase!=='fight'||tw.ty)return;tw.cd[i]=m.cd;act('');
+function cast(i,typed){const m=spells(tw.c)[i];if(!m||tw.c.lv<m.lv||tw.cd[i]||tw.phase!=='fight'||tw.ty)return;tw.cd[i]=m.cd;tw.castI=i;act('');
  typer(m.text,Infinity,q=>castAnim(m,q));if(typed){tw.ty.ci=1;tw.ty.ok=1;gainXP(1);renderTy()}}
 const hz=e=>tw.els.includes(e),hs=e=>!tw.els.includes(e)?0:tw.els[0]===e?1:.5,atkEff=()=>Math.max(...tw.els.map(e=>eff(e,tw.mon.el))),defEff=()=>tw.els.reduce((a,e)=>a*eff(tw.mon.el,e),1);
 function resolve(m,q){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,st=tw.st,ps=[];
@@ -786,7 +786,7 @@ function tyKey(e){const y=tw.ty;if(e.key.length!==1)return;e.preventDefault();co
  if(e.key===want){y.ok++;y.ci++;gainXP(1);beep(520,.03,'sine',.02);if(y.ci>=y.text.length)return endTy();renderTy()}
  else{y.errs++;y.miss.add(y.ci);beep(160,.08,'square',.03);renderTy();$('#tyt .cur')?.classList.add('bad')}}
 function endTy(){const y=tw.ty;tw.ty=null;$('#tyh').innerHTML='';const acc=y.ok+y.errs?y.ok/(y.ok+y.errs):0;$('#tyb').style.width='0';y.done(y.ci/y.text.length*acc,y)}
-function towerKey(e){if(!tw||tw.paused)return;if(tw.anim&&tw.phase==='fight'){if(e.key.length===1)e.preventDefault();return}if(tw.ty){if(e.key==='Escape'&&tw.phase==='fight'){tw.paused=true;$('#tpause').hidden=false;return}return tyKey(e)}
+function towerKey(e){if(!tw||tw.paused)return;if(tw.anim&&tw.phase==='fight'){if(e.key.length===1)e.preventDefault();return}if(tw.ty){if(e.key==='Escape'&&tw.phase==='fight'){const m=spells(tw.c)[tw.castI];tw.cd[tw.castI]=0;tw.ty=null;$('#tyh').innerHTML='';msg(`You stopped casting ${m?m.name:'the spell'}.`);beep(300,.08,'sine',.03);showCards();return}return tyKey(e)}
  if(tw.phase==='ready'&&(e.key===' '||e.key==='Enter')){e.preventDefault();return goDesc()}
  if(tw.phase==='fight'&&e.key==='Escape'){tw.paused=true;$('#tpause').hidden=false;return}
  if(tw.phase==='fight'&&e.key.length===1){e.preventDefault();const sp=spells(tw.c),i=sp.findIndex((m,j)=>tw.c.lv>=m.lv&&!tw.cd[j]&&m.text[0]===e.key);
@@ -962,7 +962,7 @@ window.addEventListener('blur',()=>{if(view==='lesson'&&run&&run.started&&!run.d
 $('#tchart').innerHTML=`<p>A creature's element comes from the first letter of its name. The element sets its color, its special power, and who it is strong against.</p><ul>${Object.keys(ELS).map(k=>`<li>${chip(k)} letters <b>${ELS[k].l.toUpperCase().split('').join(' ')}</b>: beats ${chip(ELS[k].beats)}. ${ELS[k].pas}</li>`).join('')}</ul>
 <p><b>Super effective</b> hits do 50% more damage, and weak hits do a third less. Longer names have higher stats.</p><p><b>Diamond creatures</b> have two elements. The element of the name's first letter works at full power, and the second element works at half power. Attacks use whichever element hits harder.</p>
 <p><b>Watch the monster.</b> A bar under the warning drains as time runs out. When it empties, the monster acts, ready or not, so type fast and type right. It shows what it is about to do:</p><ul><li><b>Gathering power</b>: next it SLAMS. Shield before the slam bar runs out.</li><li><b>Dizzy</b>: comes after a slam (Storm attacks can cause it too). It takes extra damage, and it is the only time an ultimate is not interrupted.</li><li><b>Hard shell</b>: attacks do much less damage. A good time to heal.</li><li><b>Glowing</b>: it is about to heal. Hit it hard to interrupt.</li></ul>
-<p>To cast, just start typing a spell: every ready spell's first key flashes. You can cast as many spells as you can type before the monster acts. Spell power depends on accuracy. Big spells rest for a few monster moves after you use them. In the Mossy Tower a coach tells you what to do. Higher towers only show what the monster is doing, so you have to plan for yourself.</p>`;
+<p>To cast, just start typing a spell: every ready spell's first key flashes. You can cast as many spells as you can type before the monster acts. Spell power depends on accuracy. Press Esc to cancel a spell you started by mistake. Big spells rest for a few monster moves after you use them. In the Mossy Tower a coach tells you what to do. Higher towers only show what the monster is doing, so you have to plan for yourself.</p>`;
 show('home');
 }
 </script>

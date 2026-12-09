@@ -693,12 +693,12 @@ function startFloor(t,f){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t],boss=
   ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0,imm:{},ftx:[]};
  tw.text=desc(t,f,capsOK(p),tw.voc,eyesOf(tw.mon.s));tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm`:''}`;
  $('#tyt').textContent=tw.text;$('#tyb').style.width='100%';$('#tyh').textContent='';$('#tmsg').textContent='';$('#tint').hidden=true;
- msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). Whatever you get right becomes ${c.n}'s health for the fight.`);
+ msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). Finish in time with no mistakes and ${c.n} starts at full health. Every mistake costs some.`);
  act('<div class="rowb" style="justify-content:start;margin-top:12px"><button class="btn go" data-act="tgo">Start (or press Space)</button></div>');hp()}
 function goDesc(){const T=TOWERS[tw.t];tw.phase='desc';act('');audio();
- typer(tw.text,tw.text.length/5/tw.w*60,q=>{tw.pet.hp=Math.max(1,Math.round(tw.pet.max*Math.max(.3,q)));
+ typer(tw.text,tw.text.length/5/tw.w*60,(q0,y)=>{const done=y.ci/y.text.length,acc=y.ok+y.errs?y.ok/(y.ok+y.errs):0,q=done*acc**3;tw.pet.hp=Math.max(1,Math.round(tw.pet.max*Math.max(.3,q)));
   const e=atkEff(),e2=defEff();
-  msg(`You typed ${Math.round(q*100)}% of it right in time, so ${tw.c.n} starts with ${tw.pet.hp} health. A wild ${ELS[tw.mon.el].nm} monster, ${tw.mon.n}, appears!${e>1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are super effective against it.`:e<1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are weak against it.`:''}${e2>1?' Careful, its attacks are strong against you.':''}`);
+  msg(`${done>=1?'You finished in time':`Time ran out at ${Math.floor(done*100)}% of the way`} with ${y.errs?`${y.errs} mistake${y.errs>1?'s':''}`:'no mistakes'}, so ${tw.c.n} starts with ${Math.floor(Math.max(.3,q)*100)}% health (${tw.pet.hp} of ${tw.pet.max}). A wild ${ELS[tw.mon.el].nm} monster, ${tw.mon.n}, appears!${e>1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are super effective against it.`:e<1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are weak against it.`:''}${e2>1?' Careful, its attacks are strong against you.':''}`);
   beep(260,.3,'sawtooth',.04);startFight()})}
 const INT={attack:['is getting ready to attack.','Hit it before the bar runs out!'],charge:['is gathering power. Its eyes start to glow.','A huge slam is coming next. Have your shield ready.'],heavy:['is rearing up to SLAM you!','Cast a shield before the bar runs out! (A shield lasts until something hits you.)'],dizzy:['is dizzy and wobbling!','Quick, type your ultimate before it recovers!'],guard:['is hiding inside a hard shell.','Attacks bounce off right now. Heal up or shield instead.'],heal:['is glowing and trying to heal itself.','Hit it hard before the bar runs out to stop the heal!']};
 function has(k){return spells(tw.c).some(m=>m.k===k&&tw.c.lv>=m.lv)}
@@ -784,7 +784,7 @@ function renderTy(){const y=tw.ty;let h='';for(let j=0;j<y.text.length;j++){cons
 function tyKey(e){const y=tw.ty;if(e.key.length!==1)return;e.preventDefault();const want=y.text[y.ci];
  if(e.key===want){y.ok++;y.ci++;gainXP(1);beep(520,.03,'sine',.02);if(y.ci>=y.text.length)return endTy();renderTy()}
  else{y.errs++;y.miss.add(y.ci);beep(160,.08,'square',.03);renderTy();$('#tyt .cur')?.classList.add('bad')}}
-function endTy(){const y=tw.ty;tw.ty=null;$('#tyh').innerHTML='';const acc=y.ok+y.errs?y.ok/(y.ok+y.errs):0;$('#tyb').style.width='0';y.done(y.ci/y.text.length*acc)}
+function endTy(){const y=tw.ty;tw.ty=null;$('#tyh').innerHTML='';const acc=y.ok+y.errs?y.ok/(y.ok+y.errs):0;$('#tyb').style.width='0';y.done(y.ci/y.text.length*acc,y)}
 function towerKey(e){if(!tw||tw.paused)return;if(tw.ty){if(e.key==='Escape'&&tw.phase==='fight'){tw.paused=true;$('#tpause').hidden=false;return}return tyKey(e)}
  if(tw.phase==='ready'&&(e.key===' '||e.key==='Enter')){e.preventDefault();return goDesc()}
  if(tw.phase==='fight'&&e.key==='Escape'){tw.paused=true;$('#tpause').hidden=false;return}

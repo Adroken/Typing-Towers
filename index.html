@@ -613,7 +613,7 @@ function endGame(){const g=game,p=cur();g.live=false;$('#apb').hidden=true;const
 const ELS={
 fire:{nm:'Fire',hue:12,col:'#d9512a',l:'frbh',beats:'leaf',mod:[.9,1.2,1],pas:'Attacks can set the monster on fire, so it burns each time it moves. Fire monsters can\'t burn.'},
 water:{nm:'Water',hue:205,col:'#2f86d6',l:'waou',beats:'fire',mod:[1.05,1,1],pas:'Heals are 50% stronger, and attacks can soak the monster so its next hit is weaker. Water monsters can\'t be soaked.'},
-leaf:{nm:'Leaf',hue:110,col:'#3a9a36',l:'lgmp',beats:'stone',mod:[1.1,1,1],pas:'Attacks drain health back to your partner, and can tangle the monster in vines to slow it down. Leaf monsters can\'t be tangled.'},
+leaf:{nm:'Leaf',hue:110,col:'#3a9a36',l:'lgmp',beats:'stone',mod:[1.1,1,1],pas:'Attacks drain health: your partner heals a quarter of the damage it deals.'},
 storm:{nm:'Storm',hue:52,col:'#b8940a',l:'stzv',beats:'water',mod:[1,1.1,1],pas:'Attacks can shock the monster and make it dizzy, cancelling whatever it was about to do. Storm monsters can\'t be shocked.'},
 stone:{nm:'Stone',hue:30,col:'#8a6440',l:'dkcq',beats:'storm',mod:[1.2,.95,1.4],pas:'Extra tough. Shields block more and bounce damage back, and attacks can crack the monster\'s armor so it takes extra damage. Stone monsters can\'t be cracked.'},
 spirit:{nm:'Spirit',hue:300,col:'#b04ec2',l:'eiy',beats:'shadow',mod:[1,1,1.1],pas:'Heals a little every turn, and shields also restore health.'},
@@ -709,7 +709,6 @@ function atbFor(it){const sp=spells(tw.c),ok=i=>tw.c.lv>=sp[i].lv,pick=(...ix)=>
 const STAT=[{el:'fire',p:.35,tag:'BURNING!',past:'burning',col:'#ff8a3d',f:520,go:(M,st)=>{M.burnT=3;M.burn=Math.max(1,Math.round(st.atk*.3))}},
  {el:'water',p:.4,tag:'SOAKED!',past:'soaked',col:'#5ab4ff',f:440,go:M=>{M.soak=true}},
  {el:'storm',p:.22,tag:'SHOCKED!',past:'shocked',col:'#ffe14d',f:990,go:M=>{M.intent='dizzy';M.zap=.8;setAtb()}},
- {el:'leaf',p:.3,tag:'TANGLED!',past:'tangled',col:'#5fd67a',f:360,go:M=>{if(!M.tangleNow){tw.atb*=1.35;tw.atbMax*=1.35;M.tangleNow=true}M.tangle=2}},
  {el:'stone',p:.3,tag:'CRACKED!',past:'cracked',col:'#d8b48a',f:220,go:M=>{M.crack=3}}];
 function floatT(s,col){tw.ftx.push({s,col,t:0})}
 function setAtb(){tw.atbMax=tw.atb=atbFor(tw.mon.intent);if(tw.mon.tangle>0){tw.atb*=1.35;tw.atbMax*=1.35;tw.mon.tangle--;tw.mon.tangleNow=true}else tw.mon.tangleNow=false;intentBox()}

@@ -231,7 +231,7 @@ header{background:var(--brand);color:#fff}
  <div class="pbar" id="tspd" style="margin:10px 0 0" hidden></div>
  <div class="towers" id="towers"></div>
  <details class="panel chart"><summary>Elements and how battles work</summary><div id="tchart"></div></details>
- <p class="note">Each tower has three floors, with a boss on the third. On every floor, type the room description before time runs out. The more you get right in time, the more health your partner starts the fight with. Then pick a move and type its spell: the more you type correctly before time runs out, the stronger it hits. Every key typed correctly, in lessons too, gives your partner experience.</p></div>
+ <p class="note">Each tower has three floors, with a boss on the third. Your partner's health carries from floor to floor. On every floor, type the room description before time runs out: a clean one restores a little health, and mistakes or running out of time cost some. Then pick a move and type its spell: the more you type correctly before time runs out, the stronger it hits. Every key typed correctly, in lessons too, gives your partner experience.</p></div>
 <div id="trun" hidden>
  <div class="lbar"><button class="btn" data-act="tleave">Leave tower</button><h2 id="ttl"></h2></div>
  <div class="stage"><canvas id="tcv"></canvas><div class="hpw" style="left:10px" id="hpP"></div><div class="hpw" style="right:10px" id="hpM"></div><div id="tint" class="tint" hidden></div></div>
@@ -686,20 +686,20 @@ function renderTower(){if(tw){$('#tlist').hidden=true;$('#trun').hidden=false;lo
   const ew=Math.max(T.w,p.spd||0),best=(p.tws||{})[i];return `<button class="tc" data-tower="${i}" style="background:linear-gradient(160deg,${T.bg[0]},${T.bg[1]})"${un?'':' disabled'}><small>${ew} words a minute${ew>T.w?' (boosted)':''}${i===0?' · coach mode':''}${best?` · best ${best}`:''}</small><b>${esc(T.n)}</b><span>${dn>=3?'Cleared! Play again':'Floor '+(dn+1)+' of 3'}${un?'':' · Locked'}</span><small>Monsters: ${T.els.map(chip).join(' ')}</small><small>Strong here: ${good.map(chip).join(' ')}</small></button>`}).join('')}
 function msg(t){tw.log.push(t);$('#tmsg').innerHTML=tw.log.slice(-2).map(esc).join('<br>')}
 const act=h=>{$('#tact').innerHTML=h};
-function startFloor(t,f){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t],boss=f===2,mel=boss?T.els[0]:rnd(T.els);
+function startFloor(t,f,carry){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t],boss=f===2,mel=boss?T.els[0]:rnd(T.els);
  const ML=[1,3,5,7,9][t]+f+(boss?1:0),FAC=Math.min(1.5,Math.max(.8,1+.06*(ML-c.lv))),HT=[[4,4.5,6.2],[5,5.5,8.5],[5.5,6,9.2],[6,6.5,9.8],[6.5,7,10.2]][t][f]*(1+(c.lv>=6?.3:0)+(c.lv>=8?.25:0)),PCT=[.13,.17,.19,.2,.21][t]*(boss?(t?1.15:1):1);
  let mn=makeName('abcdefghijklmnopqrstuvwxyz',false,boss);mn=fixQ(rnd([...ELS[mel].l]).toUpperCase()+mn.slice(1),[...'abcdefghijklmnopqrstuvwxyz']);
  tw={t,f,boss,c,st,w:Math.max(T.w,p.spd||0),el:elsOf(c)[0],els:elsOf(c),voc:p.vocab||0,phase:'ready',log:[],cd:[0,0,0,0,0],dealt:0,
-  pet:{hp:st.hp,max:st.hp,sh:0,burnT:0,crack:0},mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FAC)),intent:'attack',burn:0,burnT:0,soak:false},
+  pet:{hp:Math.max(1,Math.round(st.hp*(carry??1))),max:st.hp,sh:0,burnT:0,crack:0},entry:carry??1,mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FAC)),intent:'attack',burn:0,burnT:0,soak:false},
   ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0,imm:{},ftx:[]};
  tw.text=desc(t,f,capsOK(p),tw.voc,eyesOf(tw.mon.s));tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm`:''}`;
  $('#tyt').textContent=tw.text;$('#tyb').style.width='100%';$('#tyh').textContent='';$('#tmsg').textContent='';$('#tint').hidden=true;
- msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). Finish in time with no mistakes and ${c.n} starts at full health. Every mistake costs some.`);
+ msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). A clean, finished description restores a little health. Mistakes or running out of time cost health.${carry!=null&&carry<1?` ${c.n} has ${Math.round(st.hp*carry)} of ${st.hp} health from the last floor.`:''}`);
  act('<div class="rowb" style="justify-content:start;margin-top:12px"><button class="btn go" data-act="tgo">Start (or press Space)</button></div>');hp()}
 function goDesc(){const T=TOWERS[tw.t];tw.phase='desc';act('');audio();
- typer(tw.text,tw.text.length/5/tw.w*60,(q0,y)=>{const done=y.ci/y.text.length,acc=y.ok+y.errs?y.ok/(y.ok+y.errs):0,q=done*acc**3;tw.pet.hp=Math.max(1,Math.round(tw.pet.max*Math.max(.3,q)));
+ typer(tw.text,tw.text.length/5/tw.w*60,(q0,y)=>{const done=y.ci/y.text.length,acc=y.ok+y.errs?y.ok/(y.ok+y.errs):0,q=done*acc**3;const P=tw.pet,before=P.hp,dp=q>=.95?(q-.95)/.05*.10:-Math.min(.35,(.95-q)*.7),chg=Math.round(P.max*dp);P.hp=Math.max(1,Math.min(P.max,P.hp+chg));const got=P.hp-before;
   const e=atkEff(),e2=defEff();
-  msg(`${done>=1?'You finished in time':`Time ran out at ${Math.floor(done*100)}% of the way`} with ${y.errs?`${y.errs} mistake${y.errs>1?'s':''}`:'no mistakes'}, so ${tw.c.n} starts with ${Math.floor(Math.max(.3,q)*100)}% health (${tw.pet.hp} of ${tw.pet.max}). A wild ${ELS[tw.mon.el].nm} monster, ${tw.mon.n}, appears!${e>1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are super effective against it.`:e<1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are weak against it.`:''}${e2>1?' Careful, its attacks are strong against you.':''}`);
+  msg(`${done>=1?'You finished in time':`Time ran out at ${Math.floor(done*100)}% of the way`} with ${y.errs?`${y.errs} mistake${y.errs>1?'s':''}`:'no mistakes'}${got>0?`, restoring ${got} health`:got<0?`, which cost ${-got} health`:dp>0?' (already at full health)':''}. ${tw.c.n} has ${tw.pet.hp} of ${tw.pet.max} health. A wild ${ELS[tw.mon.el].nm} monster, ${tw.mon.n}, appears!${e>1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are super effective against it.`:e<1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are weak against it.`:''}${e2>1?' Careful, its attacks are strong against you.':''}`);
   beep(260,.3,'sawtooth',.04);startFight()})}
 const INT={attack:['is getting ready to use {n}.','Hit it before the bar runs out!'],big:['is winding up {n}!','A big hit is coming. A shield will soften it.'],ult:['is charging its ultimate, {n}!','Hit it hard before the bar runs out to interrupt it!'],heavy:['is rearing up to SLAM you!','Cast a shield before the bar runs out! (A shield lasts until something hits you.)'],dizzy:['is dizzy and wobbling!','Quick, type your ultimate before it recovers!'],guard:['is hiding inside a hard shell.','Attacks bounce off right now. Heal up or shield instead.'],heal:['is glowing and trying to heal itself.','Hit it hard before the bar runs out to stop the heal!']};
 function has(k){return spells(tw.c).some(m=>m.k===k&&tw.c.lv>=m.lv)}
@@ -782,7 +782,7 @@ function nextIntent(prev){if(prev==='heavy')return'dizzy';const M=tw.mon,t=tw.t,
  const w=[['attack',46],['heavy',tw.boss?18:10+t*2],['big',prev!=='big'?((t||f)?16:6):0],['ult',canU&&M.hp<M.max*.85?(tw.boss?12:6):0],['guard',prev!=='guard'&&(t||f)?12:0],['heal',prev!=='heal'&&((tw.boss&&M.hp<M.max*.7)||(t>=2&&M.hp<M.max*.5))?14:0]];
  let r=Math.random()*w.reduce((a,x)=>a+x[1],0);for(const[k,v]of w){if((r-=v)<0)return k}return'attack'}
 function win(){if(!tw)return;tw.ty=null;tw.anim=null;tw.manim=null;tw.phase='end';const p=cur(),T=TOWERS[tw.t],xp=Math.round(40*(tw.t+1)*(tw.boss?2:1)*VXP[tw.voc]*tw.w/T.w),last=tw.f===2;p.tw[tw.t]=Math.max(p.tw[tw.t]||0,tw.f+1);if(last){p.tws=p.tws||{};p.tws[tw.t]=Math.max(p.tws[tw.t]||0,tw.w)}gainXP(xp);save();
- $('#tint').hidden=true;msg(`${tw.mon.n} is defeated! ${tw.c.n} earns ${xp} experience.`);hp();
+ $('#tint').hidden=true;msg(`${tw.mon.n} is defeated! ${tw.c.n} earns ${xp} experience.${last?'':` ${tw.c.n} carries ${tw.pet.hp} of ${tw.pet.max} health to the next floor. Heal during fights to stay strong.`}`);hp();
  say(last?`You cleared the ${T.n}!${tw.t<4?' The next tower is open.':' You beat every tower!'}`:'Floor cleared!');
  act(`<div class="rowb" style="justify-content:start;margin-top:12px">${last?'':'<button class="btn go" data-act="tnext">Next floor</button>'}<button class="btn" data-act="tleave">Back to towers</button></div>`);beep(990,.3,'triangle')}
 function lose(){if(!tw)return;tw.ty=null;tw.anim=null;tw.manim=null;tw.phase='end';$('#tint').hidden=true;msg(`${tw.c.n} is too tired to keep going.`);say('Rest up and try again. Watch what the monster is about to do: shield before big slams, and save your ultimate for when it is dizzy.');
@@ -959,7 +959,7 @@ document.addEventListener('click',e=>{audio();if(!e.target.closest('.mwrap')){$(
  if(t.id==='apb')return togglePause();
  const a=t.dataset.act;
  if(a==='start')startLesson(+t.dataset.i);else if(a==='begin')begin();else if(a==='retry')startLesson(run.i);else if(a==='next')startLesson(run.i+1);else if(a==='map')show('home');
- else if(a==='play')newGame();else if(a==='tgo')goDesc();else if(a==='tnext')startFloor(tw.t,tw.f+1);else if(a==='tretry')startFloor(tw.t,tw.f);else if(a==='tleave'){tw=null;renderTower()}else if(a==='resume')togglePause();
+ else if(a==='play')newGame();else if(a==='tgo')goDesc();else if(a==='tnext')startFloor(tw.t,tw.f+1,tw.pet.hp/tw.pet.max);else if(a==='tretry')startFloor(tw.t,tw.f,tw.entry);else if(a==='tleave'){tw=null;renderTower()}else if(a==='resume')togglePause();
  if(t.id==='oReset'||t.id==='oDel'){pend=t.id;$('#oMsg').textContent=t.id==='oReset'?`Erase all stars and creatures for ${cur().name}?`:`Remove ${cur().name} and all their progress?`;$('#oConf').hidden=false}
  if(t.id==='oNo')$('#oConf').hidden=true;
  if(t.id==='oYes'){const p=cur();if(pend==='oReset'){p.prog={};p.book=[];p.best=0;p.tw={};p.partner=null}else{S.players=S.players.filter(x=>x!==p);S.cur=S.players[0]?S.players[0].id:null}save();renderPlayers();renderSettings()}});

@@ -34,16 +34,24 @@ header{background:var(--brand);color:#fff}
 nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 nav button{min-height:44px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:#dfe4ff;font-weight:700;cursor:pointer}
 nav button[aria-current=page]{background:#fff;color:#1d2b85}
+.hpl{position:relative}.pchip{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.pdrop{position:absolute;top:calc(100% + 8px);left:0;z-index:20;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px;min-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.plist{display:grid;gap:6px}.plist .pc{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pf{display:flex;gap:8px}#pf input{width:100%}
+.welc{position:fixed;inset:0;z-index:30;background:rgba(10,15,40,.65);display:grid;place-items:center;padding:16px}
+.wcard{background:var(--card);color:var(--ink);border-radius:22px;padding:28px;display:grid;gap:12px;width:min(420px,100%);text-align:center}.wcard p{margin:0}
+.wcard input{min-height:52px;font-size:20px;border-radius:12px;border:2px solid var(--line);padding:0 14px;background:var(--bg);color:var(--ink);text-align:center}
 .pbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
 .pc{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
 .pc[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #pf{display:flex;gap:8px}#pf input{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);width:180px}
 </style>
 <header><div class="hd"><div class="logo"><svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true"><rect x="1" y="3" width="34" height="24" rx="6" fill="#fff"/><rect x="5" y="8" width="5" height="5" rx="1.5" fill="#f07d9a"/><rect x="11.5" y="8" width="5" height="5" rx="1.5" fill="#f7a95c"/><rect x="18" y="8" width="5" height="5" rx="1.5" fill="#f3d04b"/><rect x="24.5" y="8" width="5" height="5" rx="1.5" fill="#4cc4b4"/><rect x="9" y="18" width="18" height="4" rx="2" fill="#b39cf2"/></svg>Typing <b>Towers</b></div>
+<div class="hpl"><button class="pc pchip" id="pmenu" aria-haspopup="true" aria-expanded="false"></button>
+<div id="pdrop" class="pdrop" hidden><span class="note">Who's typing?</span><div id="pls" class="plist"></div><form id="pf" hidden><input id="pn" maxlength="12" placeholder="Name" aria-label="Player name" autocomplete="off"><button class="btn go">Add</button></form></div></div>
 <nav id="nav"><button data-v="home">Lessons</button><button data-v="catch">Creature Catch</button><button data-v="book">Creature Book</button><button data-v="tower">Towers</button><button data-v="progress">Progress</button><button data-v="settings">Settings</button></nav></div></header>
+<div id="welc" class="welc" hidden><form id="wf" class="wcard"><h2>Welcome to Typing Towers!</h2><p>Who's typing?</p><input id="wn" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="off"><button class="btn go big">Let's go</button><p class="note">Each player keeps their own lessons, creatures and towers. You can add more players from the name button at the top.</p></form></div>
 
 <main>
-<div class="wrap" style="padding-bottom:0"><div class="pbar"><span class="note">Who's typing?</span><span id="pls" style="display:contents"></span><form id="pf" hidden><input id="pn" maxlength="20" placeholder="Name" aria-label="Player name"><button class="btn go">Add</button></form></div></div>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:20px;align-items:stretch}
@@ -71,7 +79,7 @@ nav button[aria-current=page]{background:#fff;color:#1d2b85}
 .st{color:#e3a400;letter-spacing:2px}.st s{color:var(--line);text-decoration:none}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="v-home" class="wrap" style="padding-top:0">
+<section id="v-home" class="wrap">
 <div class="hero">
  <div class="nextc" id="nextc"></div>
  <div class="panel"><div id="kbHome"></div>
@@ -105,7 +113,7 @@ nav button[aria-current=page]{background:#fff;color:#1d2b85}
 #hands.live [data-f]{opacity:.3}#hands.live [data-f].on{opacity:1}#hands [data-f].on rect{stroke:var(--ink);stroke-width:3}
 @media(max-width:800px){.kbz{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="v-lesson" class="wrap" style="padding-top:0" hidden>
+<section id="v-lesson" class="wrap" hidden>
 <div class="lbar"><button class="btn" data-act="map">Lesson map</button><h2 id="lt"></h2>
  <div class="stats"><span><b id="sW">0</b>words a minute</span><span><b id="sA">100%</b>accuracy</span><span><b id="sL">1/6</b>lines</span></div></div>
 <div class="prog"><i id="pb"></i></div>
@@ -137,7 +145,7 @@ nav button[aria-current=page]{background:#fff;color:#1d2b85}
 .fig .ov{background:rgba(16,30,80,.84);color:#fff;border-radius:0}
 .fig .ov .note{color:#d6dcff}
 </style>
-<section id="v-catch" class="wrap" style="padding-top:0" hidden>
+<section id="v-catch" class="wrap" hidden>
 <div class="ahd"><h2>Creature Catch</h2><button class="btn" id="apb" hidden>Pause</button>
  <div class="stats"><span><b id="aT">90</b>seconds</span><span><b id="aC">0</b>caught</span><span><b id="aB">0</b>best round</span></div></div>
 <div class="fig"><canvas id="cv"></canvas><div id="aov" class="ov"></div></div>
@@ -151,7 +159,7 @@ nav button[aria-current=page]{background:#fff;color:#1d2b85}
 .cc b{display:block;font:600 18px "Atkinson Hyperlegible Mono",monospace;word-break:break-all}.cc small{color:var(--mute)}
 .cc.rare{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 12%,var(--card))}
 </style>
-<section id="v-book" class="wrap" style="padding-top:0" hidden>
+<section id="v-book" class="wrap" hidden>
 <h2 id="bt">Creature Book</h2><p class="note" id="bs"></p>
 <div class="bfil" id="bfil"><input id="bq" type="search" placeholder="Search names" aria-label="Search creature names">
 <div class="pbar" id="bel"></div>
@@ -198,7 +206,7 @@ nav button[aria-current=page]{background:#fff;color:#1d2b85}
 #bsort{min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;color:var(--ink)}
 .pc i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.pc s{text-decoration:none;opacity:.6;margin-left:4px;font-size:13px}
 .stage .tint{position:absolute;left:10px;right:10px;bottom:10px;margin:0;padding:8px 14px;background:rgba(10,15,40,.85);color:#fff;border-color:rgba(255,255,255,.25);font-size:16px}
-.stage .tint span{color:#cfd6ff}.stage .tint.heavy{background:rgba(130,20,45,.9);border-color:#ff7d8e}.stage .tint.dizzy{background:rgba(110,80,0,.9);border-color:#ffc531}.stage .tint.charge{background:rgba(110,55,10,.9)}
+.stage .tint span{color:#cfd6ff}.atb{height:8px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}.atb i{display:block;height:100%;background:#ffc531;border-radius:8px}.tint.heavy .atb i{background:#ff7d8e}.tint.dizzy .atb i{background:#7fe3ff}.stage .tint.heavy{background:rgba(130,20,45,.9);border-color:#ff7d8e}.stage .tint.dizzy{background:rgba(110,80,0,.9);border-color:#ffc531}.stage .tint.charge{background:rgba(110,55,10,.9)}
 .hpw{padding:6px 10px;font-size:13px}.tlog{margin:8px 0;font-size:15px;line-height:1.45;color:var(--mute);min-height:44px}
 .board.tb{min-height:0!important;padding:12px 18px}#tyt{font-size:clamp(18px,2.4vw,28px)}.tyh{margin:6px 0 0;font-size:15px;min-height:22px}
 .tb .tbar{margin-top:8px}.moves{margin-top:10px}.mb{min-height:54px;padding:6px 12px}
@@ -207,7 +215,7 @@ nav button[aria-current=page]{background:#fff;color:#1d2b85}
 .cc .btn{min-height:36px;padding:0 10px;margin-top:6px;font-size:14px}
 @media(max-width:760px){.pp{grid-template-columns:110px minmax(0,1fr)}.pp .mvs{grid-column:1/-1}.pp canvas{width:110px;height:100px}}
 </style>
-<section id="v-tower" class="wrap" style="padding-top:0" hidden>
+<section id="v-tower" class="wrap" hidden>
 <div id="tlist"><h2>Towers</h2>
  <div class="panel pp"><canvas id="pcv"></canvas><div id="pinfo"></div><div class="mvs" id="pmoves"></div></div>
  <p id="tgate" class="note" style="font-weight:700"></p>
@@ -231,7 +239,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{font-size:14px;color:var(--mute)}td.n{text-align:right;white-space:nowrap}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
-<section id="v-progress" class="wrap" style="padding-top:0" hidden>
+<section id="v-progress" class="wrap" hidden>
 <h2 id="pt">Progress</h2><div class="sum" id="sum"></div>
 <table class="stack"><thead><tr><th>#</th><th>Lesson</th><th>Stars</th><th>Best accuracy</th><th>Best speed</th><th>Tries</th></tr></thead><tbody id="ptb"></tbody></table>
 </section>
@@ -243,7 +251,7 @@ th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{f
 .row select{margin-left:auto;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .conf{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--bad) 12%,var(--card))}
 </style>
-<section id="v-settings" class="wrap" style="padding-top:0" hidden>
+<section id="v-settings" class="wrap" hidden>
 <h2>Settings</h2>
 <div class="sg">
 <label class="row">Pass mark to unlock the next lesson<select id="oPass"><option value="85">85% accuracy</option><option value="90">90% accuracy</option><option value="95">95% accuracy</option></select></label>
@@ -450,7 +458,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.players))S={players:[],cur:null,set:{pass:90,kb:1,hands:1,sound:1}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cur=()=>S.players.find(p=>p.id===S.cur)||null;
-function addPlayer(name){const p={id:'p'+Date.now().toString(36),name:name.trim()||'Player '+(S.players.length+1),prog:{},book:[],best:0,all:false};S.players.push(p);S.cur=p.id;save();return p}
+function addPlayer(name){const p={id:'p'+Date.now().toString(36),name:(name.trim()||'Player '+(S.players.length+1)).slice(0,12),prog:{},book:[],best:0,all:false};S.players.push(p);S.cur=p.id;save();return p}
 const stars=(p,i)=>p&&p.prog[i]?p.prog[i].s:0;
 const unlocked=(p,i)=>i===0||(p&&(p.all||stars(p,i-1)>0));
 function nextLesson(p){for(let i=0;i<LESSONS.length;i++)if(!stars(p,i)&&unlocked(p,i))return i;return LESSONS.length-1}
@@ -472,8 +480,9 @@ function show(v){
  $$('#nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v||(v==='lesson'&&b.dataset.v==='home')));
  $$('#nav button[aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
  renderPlayers();setTimeout(tapUI);({home:renderHome,catch:renderCatch,book:renderBook,tower:renderTower,progress:renderProgress,settings:renderSettings}[v]||(()=>{}))()}
-function renderPlayers(){$('#pls').innerHTML=S.players.map(p=>`<button class="pc" data-p="${esc(p.id)}" aria-pressed="${p.id===S.cur}">${esc(p.name)}</button>`).join('')+'<button class="pc" id="addP">+ Add player</button>';
- if(!S.players.length)$('#pf').hidden=false}
+function renderPlayers(){const p=cur();$('#pmenu').textContent=(p?p.name:'Players')+' ▾';
+ $('#pls').innerHTML=S.players.map(p=>`<button class="pc" data-p="${esc(p.id)}" aria-pressed="${p.id===S.cur}">${esc(p.name)}</button>`).join('')+'<button class="pc" id="addP">+ Add player</button>';
+ const w=$('#welc');if(!S.players.length&&w.hidden){w.hidden=false;setTimeout(()=>$('#wn').focus(),50)}else if(S.players.length)w.hidden=true}
 function renderHome(){
  const p=cur(),lit=new Set();LESSONS.forEach((L,i)=>{if(stars(p,i)){for(const c of L.n)lit.add(keyFor(c).k);if(i>=18)lit.add('SHIFT')}});
  const ni=nextLesson(p),N=LESSONS[ni],nx=new Set([...N.n].map(c=>keyFor(c).k));
@@ -648,7 +657,7 @@ function renderTower(){if(tw){$('#tlist').hidden=true;$('#trun').hidden=false;lo
  $('#tlist').hidden=false;$('#trun').hidden=true;const p=cur()||addPlayer(''),c=partner(p),el=elOf(c.n);p.tw=p.tw||{};p.vocab=p.vocab||0;save();const st=stat(c),sp=spells(c);
  creatureCanvas($('#pcv'),c);
  $('#pinfo').innerHTML=`<small class="note">Your partner</small><h3 style="font-family:'Atkinson Hyperlegible Mono',monospace;word-break:break-all">${esc(c.n)} ${chips(c)}</h3><p style="margin:4px 0">Level <b>${c.lv}</b>${c.lv<10?` · ${c.xp} of ${need(c.lv)} XP`:' · max level'}</p><div class="xpb"><i style="width:${c.lv<10?c.xp/need(c.lv)*100:100}%"></i></div><p class="note" style="margin:0">Health ${st.hp} · Attack ${st.atk} · Defense ${st.def}<br>${elsOf(c).map(e=>`<b>${ELS[e].nm} power:</b> ${ELS[e].pas}`).join('<br>')}</p>`;
- $('#pmoves').innerHTML=sp.map(m=>`<div class="mv${c.lv<m.lv?' lock':''}"><b>${esc(m.name)}<br><small class="note">${KIND[m.k]}${m.cd?`, rests ${m.cd-1} turn${m.cd>2?'s':''}`:''}</small></b><code>${c.lv<m.lv?'Unlocks at level '+m.lv:esc(m.text)}</code></div>`).join('');
+ $('#pmoves').innerHTML=sp.map(m=>`<div class="mv${c.lv<m.lv?' lock':''}"><b>${esc(m.name)}<br><small class="note">${KIND[m.k]}${m.cd?`, rests for ${m.cd} monster move${m.cd>1?'s':''}`:''}</small></b><code>${c.lv<m.lv?'Unlocks at level '+m.lv:esc(m.text)}</code></div>`).join('');
  $('#tvoc').innerHTML=VOC.map((v,i)=>`<button class="pc" data-voc="${i}" aria-pressed="${p.vocab===i}">${v}${i?` (×${VXP[i]} XP)`:''}</button>`).join('');
  const allDone=TOWERS.every((_,i)=>(p.tw[i]||0)>=3),sp2=TOWERS.filter((T,i)=>(p.tw[i]||0)>=3&&T.w>10).map(T=>T.w);
  if(!allDone&&p.spd&&!sp2.includes(p.spd))p.spd=0;
@@ -660,7 +669,7 @@ function renderTower(){if(tw){$('#tlist').hidden=true;$('#trun').hidden=false;lo
 function msg(t){tw.log.push(t);$('#tmsg').innerHTML=tw.log.slice(-2).map(esc).join('<br>')}
 const act=h=>{$('#tact').innerHTML=h};
 function startFloor(t,f){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t],boss=f===2,mel=boss?T.els[0]:rnd(T.els);
- const ML=[1,3,5,7,9][t]+f+(boss?1:0),FAC=Math.min(1.5,Math.max(.8,1+.06*(ML-c.lv))),HT=[[4,4.5,5.5],[5,5.5,8.5],[5.5,6,9.5],[6,6.5,10.5],[6.5,7,11.5]][t][f],PCT=[.13,.17,.19,.21,.23][t]*(boss?(t?1.15:1):1);
+ const ML=[1,3,5,7,9][t]+f+(boss?1:0),FAC=Math.min(1.5,Math.max(.8,1+.06*(ML-c.lv))),HT=[[4,4.5,6.2],[5,5.5,8.5],[5.5,6,9.2],[6,6.5,9.8],[6.5,7,10.2]][t][f],PCT=[.13,.17,.19,.2,.21][t]*(boss?(t?1.15:1):1);
  let mn=makeName('abcdefghijklmnopqrstuvwxyz',false,boss);mn=rnd([...ELS[mel].l]).toUpperCase()+mn.slice(1);
  tw={t,f,boss,c,st,w:Math.max(T.w,p.spd||0),el:elsOf(c)[0],els:elsOf(c),voc:p.vocab||0,phase:'ready',log:[],cd:[0,0,0,0,0],dealt:0,
   pet:{hp:st.hp,max:st.hp,sh:0},mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FAC)),intent:'attack',burn:0,burnT:0,soak:false},
@@ -673,64 +682,70 @@ function goDesc(){const T=TOWERS[tw.t];tw.phase='desc';act('');audio();
  typer(tw.text,tw.text.length/5/tw.w*60,q=>{tw.pet.hp=Math.max(1,Math.round(tw.pet.max*Math.max(.3,q)));
   const e=atkEff(),e2=defEff();
   msg(`You typed ${Math.round(q*100)}% of it right in time, so ${tw.c.n} starts with ${tw.pet.hp} health. A wild ${ELS[tw.mon.el].nm} monster, ${tw.mon.n}, appears!${e>1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are super effective against it.`:e<1?` Your ${tw.els.map(x=>ELS[x].nm).join(' + ')} attacks are weak against it.`:''}${e2>1?' Careful, its attacks are strong against you.':''}`);
-  beep(260,.3,'sawtooth',.04);playerTurn()})}
-const INT={attack:['is watching you closely.','It will attack normally. Hit it!'],charge:['is gathering power. Its eyes start to glow.','A huge attack is coming next turn. Get ready to shield then.'],heavy:['is rearing up to SLAM you!','Cast a shield right now!'],dizzy:['is dizzy and wobbling!','This is your chance: use your ultimate now!'],guard:['is hiding inside a hard shell.','Attacks will bounce off. Heal up or shield instead.'],heal:['is glowing and trying to heal itself.','Hit it hard to interrupt the heal!']};
+  beep(260,.3,'sawtooth',.04);startFight()})}
+const INT={attack:['is getting ready to attack.','Hit it before the bar runs out!'],charge:['is gathering power. Its eyes start to glow.','A huge slam is coming next. Have your shield ready.'],heavy:['is rearing up to SLAM you!','Cast a shield before the bar runs out! (A shield lasts until something hits you.)'],dizzy:['is dizzy and wobbling!','Quick, type your ultimate before it recovers!'],guard:['is hiding inside a hard shell.','Attacks bounce off right now. Heal up or shield instead.'],heal:['is glowing and trying to heal itself.','Hit it hard before the bar runs out to stop the heal!']};
 function has(k){return spells(tw.c).some(m=>m.k===k&&tw.c.lv>=m.lv)}
+function atbFor(it){const sp=spells(tw.c),ok=i=>tw.c.lv>=sp[i].lv,pick=(...ix)=>sp[ix.find(ok)??0],i=INT[it]||INT.attack,coach=tw.t===0||(tw.t===1&&(it==='heavy'||it==='dizzy')),
+  words=(i[0]+' '+(coach?i[1]:'')).split(/\s+/).length+2,read=words/2.5,react=1,
+  need={attack:pick(0),charge:pick(0),heavy:pick(1,0),dizzy:pick(4,3,0),guard:pick(2,1,0),heal:pick(3,0)}[it]||pick(0),
+  type=need.text.length/5/tw.w*60*1.25*(tw.t===0?1.2:1)*(tw.boss?.95:1);return read+react+type}
+function setAtb(){tw.atbMax=tw.atb=atbFor(tw.mon.intent);intentBox()}
 function intentBox(){const M=tw.mon,i=INT[M.intent],coach=tw.t===0||(tw.t===1&&(M.intent==='heavy'||M.intent==='dizzy'));let tip=i[1];
  if(M.intent==='heavy'&&!has('shield'))tip='Hit it hard and hope for the best! Shield unlocks at level 2.';
  if(M.intent==='dizzy'&&!has('ult'))tip='It takes extra damage right now. Use your strongest attack!';
  if(M.intent==='guard'&&!has('heal')&&!has('shield'))tip='Your attacks are weak right now, but keep going!';
- const b=$('#tint');b.className='tint '+M.intent;b.innerHTML=`<b>${esc(M.n)} ${i[0]}</b>${coach?`<span>Tip: ${esc(tip)}</span>`:''}`;b.hidden=false}
-function playerTurn(){tw.phase='pick';tw.dealt=0;hp();intentBox();
- say('Start typing a spell. Each ready spell\'s first key is flashing.');$('#tyb').style.width='0';$('#tyh').textContent='';
+ const b=$('#tint');b.className='tint '+M.intent;b.innerHTML=`<b>${esc(M.n)} ${i[0]}</b>${coach?`<span>Tip: ${esc(tip)}</span>`:''}<div class="atb" aria-hidden="true"><i id="atbI" style="width:${Math.max(0,tw.atb/tw.atbMax*100)}%"></i></div>`;b.hidden=false}
+function startFight(){tw.phase='fight';tw.dealt=0;tw.mon.intent='attack';tw.atbMax=tw.atb=atbFor('attack')*1.25;intentBox();hp();showCards()}
+function showCards(){if(!tw||tw.phase!=='fight'||tw.ty)return;say('Type a spell! Start with any flashing key.');$('#tyb').style.width='0';$('#tyh').textContent='';
  act('<div class="moves">'+spells(tw.c).map((m,i)=>{if(tw.c.lv<m.lv)return `<div class="mb lock"><b>${KIND[m.k]}</b><small>Unlocks at level ${m.lv}</small></div>`;const cd=tw.cd[i];
-  return `<button class="mb${cd?' cool':''}" data-move="${i}"${cd?' disabled':''}><b>${esc(m.name)} <small>${KIND[m.k]}</small></b><code>${cd?esc(m.text):`<span class="fl">${esc(m.text[0])}</span>${esc(m.text.slice(1))}`}</code>${cd?`<small>Resting: ready in ${cd} turn${cd>1?'s':''}</small>`:''}</button>`}).join('')+'</div>')}
-function cast(i,typed){const m=spells(tw.c)[i];if(!m||tw.c.lv<m.lv||tw.cd[i]||tw.phase!=='pick')return;tw.phase='cast';tw.cd[i]=m.cd;act('');
- typer(m.text,Math.max(4,m.text.length/5/tw.w*60*1.4),q=>resolve(m,q));if(typed){tw.ty.ci=1;tw.ty.ok=1;gainXP(1);renderTy()}}
+  return `<button class="mb${cd?' cool':''}" data-move="${i}"${cd?' disabled':''}><b>${esc(m.name)} <small>${KIND[m.k]}</small></b><code>${cd?esc(m.text):`<span class="fl">${esc(m.text[0])}</span>${esc(m.text.slice(1))}`}</code>${cd?`<small>Resting: ready after ${cd} more monster move${cd>1?'s':''}</small>`:''}</button>`}).join('')+'</div>')}
+function cast(i,typed){const m=spells(tw.c)[i];if(!m||tw.c.lv<m.lv||tw.cd[i]||tw.phase!=='fight'||tw.ty)return;tw.cd[i]=m.cd;act('');
+ typer(m.text,Infinity,q=>resolve(m,q));if(typed){tw.ty.ci=1;tw.ty.ok=1;gainXP(1);renderTy()}}
 const hz=e=>tw.els.includes(e),atkEff=()=>Math.max(...tw.els.map(e=>eff(e,tw.mon.el))),defEff=()=>tw.els.reduce((a,e)=>a*eff(tw.mon.el,e),1);
-function resolve(m,q){const P=tw.pet,M=tw.mon,st=tw.st,E=tw.el,ps=[];
+function resolve(m,q){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,st=tw.st,ps=[];
  if(m.k==='atk'||m.k==='ult'){let mult=m.m*q*(.9+Math.random()*.2)*atkEff(),intr=false;
   if(M.intent==='guard')mult*=.4;if(M.intent==='dizzy')mult*=1.5;if(m.k==='ult'&&M.intent!=='dizzy'){mult*=.35;intr=true}
   const crit=hz('shadow')&&Math.random()<.3;if(crit)mult*=1.8;
   const d=q>0?Math.max(1,Math.round(st.atk*mult)):0,e=atkEff();M.hp=Math.max(0,M.hp-d);tw.dealt+=d;if(d)tw.hitM=.45;
   ps.push(d?`${m.name} hits for ${d}`:`${m.name} missed`);
-  if(intr)ps.push(`but ${M.n} interrupts it! Ultimates only work at full power when it is dizzy`);
+  if(intr)ps.push(`but ${M.n} interrupts it! Ultimates only work at full power while it is dizzy`);
   if(crit&&d)ps.push('critical hit');if(d&&e>1)ps.push("super effective");if(d&&e<1)ps.push("not very effective");
   if(d&&M.intent==='guard')ps.push('the shell blocks most of it');
   if(d&&hz('fire')){M.burnT=3;M.burn=Math.max(1,Math.round(st.atk*.3));ps.push(`${M.n} is burning`)}
   if(d&&hz('water')){M.soak=true;ps.push(`${M.n} is soaked`)}
   if(d&&hz('leaf')){const a=Math.min(P.max-P.hp,Math.round(d*.25));if(a){P.hp+=a;ps.push(`drained ${a} health`)}}
-  if(d&&hz('storm')&&M.hp>0&&M.intent!=='dizzy'&&Math.random()<.22){M.intent='dizzy';ps.push(`${M.n} is shocked and dizzy`)}
+  if(d&&hz('storm')&&M.hp>0&&M.intent!=='dizzy'&&M.intent!=='heavy'&&Math.random()<.22){M.intent='dizzy';setAtb();ps.push(`${M.n} is shocked and dizzy`)}
   beep(d?(m.k==='ult'&&!intr?1200:700):200,.15,'triangle')}
  else if(m.k==='heal'){const a=Math.min(P.max-P.hp,Math.round(P.max*.35*q*(hz('water')?1.5:1)*(hz('spirit')?1.25:1)));P.hp+=a;ps.push(`${tw.c.n} heals ${a} health`);beep(880,.2,'sine')}
- else{P.sh=Math.min(.95,(hz('stone')?.9:.75)*q);ps.push(`${tw.c.n} is shielded and will block ${Math.round(P.sh*100)}% of the next hit`);if(hz('spirit')){const a=Math.min(P.max-P.hp,Math.round(P.max*.1));P.hp+=a;if(a)ps.push(`and heals ${a}`)}beep(600,.2,'sine')}
+ else{P.sh=Math.max(P.sh,Math.min(.95,(hz('stone')?.9:.75)*q));ps.push(`${tw.c.n} is shielded and will block ${Math.round(P.sh*100)}% of the next hit`);if(hz('spirit')){const a=Math.min(P.max-P.hp,Math.round(P.max*.1));P.hp+=a;if(a)ps.push(`and heals ${a}`)}beep(600,.2,'sine')}
  msg(ps.join(', ')+` (${Math.round(q*100)}% spell power).`);hp();
- if(M.hp<=0){tw.phase='end';return setTimeout(win,600)}
- tw.phase='enemy';say(`${M.n}'s turn...`);$('#tyh').textContent='';setTimeout(enemy,1300)}
-function enemy(){if(!tw||tw.phase!=='enemy')return;const P=tw.pet,M=tw.mon,ps=[],it=M.intent;let d=0;
- if(M.burnT>0){M.hp=Math.max(0,M.hp-M.burn);M.burnT--;ps.push(`${M.n} takes ${M.burn} burn damage`);if(M.hp<=0){msg(ps.join(', ')+'.');hp();tw.phase='end';return setTimeout(win,600)}}
+ if(M.hp<=0){tw.phase='end';return setTimeout(win,500)}
+ showCards()}
+function enemy(){if(!tw||tw.phase!=='fight')return;const P=tw.pet,M=tw.mon,ps=[],it=M.intent;let d=0;
+ if(M.burnT>0){M.hp=Math.max(0,M.hp-M.burn);M.burnT--;ps.push(`${M.n} takes ${M.burn} burn damage`)}
+ if(M.hp<=0){msg(ps.join(', ')+'.');hp();tw.phase='end';return setTimeout(win,500)}
  const hit=x=>{let v=Math.max(1,Math.round(M.atk*x*(.85+Math.random()*.3)*defEff()*(hz('stone')?.85:1)));if(M.soak){v=Math.round(v*.7);M.soak=false}
-  if(P.sh){const b=Math.round(v*P.sh);v-=b;if(hz('stone')&&b){const r=Math.max(1,Math.round(b*.3));M.hp=Math.max(0,M.hp-r);ps.push(`the stone shield bounces ${r} back`)}ps.push(`the shield blocked ${b}`)}return v};
+  if(P.sh){const b=Math.round(v*P.sh);v-=b;if(hz('stone')&&b){const r=Math.max(1,Math.round(b*.3));M.hp=Math.max(0,M.hp-r);ps.push(`the stone shield bounces ${r} back`)}ps.push(`the shield blocked ${b}`);P.sh=0}return v};
  if(it==='attack'){d=hit(1);ps.unshift(`${M.n} attacks for ${d}`)}
  else if(it==='heavy'){d=hit(2.6);ps.unshift(`${M.n} SLAMS for ${d}`)}
  else if(it==='guard'){d=hit(.5);ps.unshift(`${M.n} pokes out of its shell for ${d}`)}
  else if(it==='charge')ps.unshift(`${M.n} is gathering power`);
  else if(it==='dizzy')ps.unshift(`${M.n} shakes off the dizziness`);
- else if(it==='heal'){if(tw.dealt>=M.max*.12)ps.unshift(`You interrupted ${M.n}'s heal`);else{const a=Math.min(M.max-M.hp,Math.round(M.max*.2));M.hp+=a;ps.unshift(`${M.n} heals ${a} health`)}}
- P.sh=0;P.hp=Math.max(0,P.hp-d);if(d){tw.hitP=.45;beep(it==='heavy'?100:150,.25,'sawtooth',.05)}
+ else if(it==='heal'){if(tw.dealt>=M.max*.12)ps.unshift(`You stopped ${M.n}'s heal`);else{const a=Math.min(M.max-M.hp,Math.round(M.max*.2));M.hp+=a;ps.unshift(`${M.n} heals ${a} health`)}}
+ P.hp=Math.max(0,P.hp-d);if(d){tw.hitP=.45;beep(it==='heavy'?100:150,.25,'sawtooth',.05)}
  if(P.hp>0&&hz('spirit')){const a=Math.min(P.max-P.hp,Math.round(P.max*.04));if(a){P.hp+=a;ps.push(`spirit power restores ${a}`)}}
  msg(ps.join(', ')+'.');
- if(M.hp<=0){tw.phase='end';hp();return setTimeout(win,600)}
- if(P.hp<=0){tw.phase='end';hp();return setTimeout(lose,600)}
- M.intent=nextIntent(it);tw.cd=tw.cd.map(x=>Math.max(0,x-1));playerTurn()}
+ if(M.hp<=0){tw.phase='end';hp();return setTimeout(win,500)}
+ if(P.hp<=0){tw.phase='end';tw.ty=null;$('#tyh').innerHTML='';hp();return setTimeout(lose,500)}
+ M.intent=nextIntent(it);tw.dealt=0;tw.cd=tw.cd.map(x=>Math.max(0,x-1));setAtb();hp();showCards()}
 function nextIntent(prev){if(prev==='charge')return'heavy';if(prev==='heavy')return'dizzy';const M=tw.mon,t=tw.t,f=tw.f;
  const w=[['attack',50],['charge',tw.boss?26:14+t*3],['guard',prev!=='guard'&&(t||f)?14:0],['heal',prev!=='heal'&&((tw.boss&&M.hp<M.max*.7)||(t>=2&&M.hp<M.max*.5))?14:0]];
  let r=Math.random()*w.reduce((a,x)=>a+x[1],0);for(const[k,v]of w){if((r-=v)<0)return k}return'attack'}
-function win(){if(!tw)return;const p=cur(),T=TOWERS[tw.t],xp=Math.round(40*(tw.t+1)*(tw.boss?2:1)*VXP[tw.voc]*tw.w/T.w),last=tw.f===2;p.tw[tw.t]=Math.max(p.tw[tw.t]||0,tw.f+1);if(last){p.tws=p.tws||{};p.tws[tw.t]=Math.max(p.tws[tw.t]||0,tw.w)}gainXP(xp);save();
+function win(){if(!tw)return;tw.ty=null;tw.phase='end';const p=cur(),T=TOWERS[tw.t],xp=Math.round(40*(tw.t+1)*(tw.boss?2:1)*VXP[tw.voc]*tw.w/T.w),last=tw.f===2;p.tw[tw.t]=Math.max(p.tw[tw.t]||0,tw.f+1);if(last){p.tws=p.tws||{};p.tws[tw.t]=Math.max(p.tws[tw.t]||0,tw.w)}gainXP(xp);save();
  $('#tint').hidden=true;msg(`${tw.mon.n} is defeated! ${tw.c.n} earns ${xp} experience.`);hp();
  say(last?`You cleared the ${T.n}!${tw.t<4?' The next tower is open.':' You beat every tower!'}`:'Floor cleared!');
  act(`<div class="rowb" style="justify-content:start;margin-top:12px">${last?'':'<button class="btn go" data-act="tnext">Next floor</button>'}<button class="btn" data-act="tleave">Back to towers</button></div>`);beep(990,.3,'triangle')}
-function lose(){if(!tw)return;$('#tint').hidden=true;msg(`${tw.c.n} is too tired to keep going.`);say('Rest up and try again. Watch what the monster is about to do: shield before big slams, and save your ultimate for when it is dizzy.');
+function lose(){if(!tw)return;tw.ty=null;tw.phase='end';$('#tint').hidden=true;msg(`${tw.c.n} is too tired to keep going.`);say('Rest up and try again. Watch what the monster is about to do: shield before big slams, and save your ultimate for when it is dizzy.');
  act('<div class="rowb" style="justify-content:start;margin-top:12px"><button class="btn go" data-act="tretry">Try this floor again</button><button class="btn" data-act="tleave">Back to towers</button></div>')}
 function hp(){const P=tw.pet,M=tw.mon,shown=tw.phase!=='ready'&&tw.phase!=='desc',stt=[M.burnT?'burning':'',M.soak?'soaked':'',shown&&M.intent==='dizzy'?'dizzy':''].filter(Boolean);
  $('#hpP').innerHTML=`<b>${esc(tw.c.n)}</b> ${tw.els.map(chip).join(' ')} Lv ${tw.c.lv}${P.sh?' · shielded':''}<div class="hpb"><i style="width:${P.hp/P.max*100}%"></i></div>${P.hp} / ${P.max}`;
@@ -745,14 +760,16 @@ function tyKey(e){const y=tw.ty;if(e.key.length!==1)return;e.preventDefault();co
  if(e.key===want){y.ok++;y.ci++;gainXP(1);beep(520,.03,'sine',.02);if(y.ci>=y.text.length)return endTy();renderTy()}
  else{y.errs++;y.miss.add(y.ci);beep(160,.08,'square',.03);renderTy();$('#tyt .cur')?.classList.add('bad')}}
 function endTy(){const y=tw.ty;tw.ty=null;$('#tyh').innerHTML='';const acc=y.ok+y.errs?y.ok/(y.ok+y.errs):0;$('#tyb').style.width='0';y.done(y.ci/y.text.length*acc)}
-function towerKey(e){if(!tw||tw.paused)return;if(tw.ty)return tyKey(e);
+function towerKey(e){if(!tw||tw.paused)return;if(tw.ty){if(e.key==='Escape'&&tw.phase==='fight'){tw.paused=true;$('#tpause').hidden=false;return}return tyKey(e)}
  if(tw.phase==='ready'&&(e.key===' '||e.key==='Enter')){e.preventDefault();return goDesc()}
- if(tw.phase==='pick'&&e.key.length===1){e.preventDefault();const sp=spells(tw.c),i=sp.findIndex((m,j)=>tw.c.lv>=m.lv&&!tw.cd[j]&&m.text[0]===e.key);
+ if(tw.phase==='fight'&&e.key==='Escape'){tw.paused=true;$('#tpause').hidden=false;return}
+ if(tw.phase==='fight'&&e.key.length===1){e.preventDefault();const sp=spells(tw.c),i=sp.findIndex((m,j)=>tw.c.lv>=m.lv&&!tw.cd[j]&&m.text[0]===e.key);
   if(i<0){beep(170,.08,'square',.03);say(`No ready spell starts with "${e.key}". Type one of the flashing keys.`);return}return cast(i,true)}
  if(tw.phase==='end'&&e.key==='Enter'){e.preventDefault();$('#tact .btn')?.click()}}
 function loop(){if(!loopOn){loopOn=true;requestAnimationFrame(twLoop)}}
 function twLoop(ts){if(!tw||view!=='tower'){loopOn=false;return}const dt=tw.last?Math.min(.05,(ts-tw.last)/1000):0;tw.last=ts;
- if(!tw.paused){tw.ph+=dt;tw.hitP=Math.max(0,tw.hitP-dt);tw.hitM=Math.max(0,tw.hitM-dt);const y=tw.ty;if(y){y.t+=dt;$('#tyb').style.width=Math.max(0,100-y.t/y.limit*100)+'%';if(y.t>=y.limit)endTy()}}
+ if(!tw.paused){tw.ph+=dt;tw.hitP=Math.max(0,tw.hitP-dt);tw.hitM=Math.max(0,tw.hitM-dt);const y=tw.ty;if(y){y.t+=dt;$('#tyb').style.width=(isFinite(y.limit)?Math.max(0,100-y.t/y.limit*100):y.ci/y.text.length*100)+'%';if(y.t>=y.limit)endTy()}
+  if(tw.phase==='fight'){tw.atb-=dt;const ai=$('#atbI');if(ai)ai.style.width=Math.max(0,tw.atb/tw.atbMax*100)+'%';if(tw.atb<=0)enemy()}}
  drawStage();requestAnimationFrame(twLoop)}
 function drawStage(){if(!TW||!tw)return;const c=tcx,T=TOWERS[tw.t],g=c.createLinearGradient(0,0,0,TH);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);c.fillStyle=g;c.fillRect(0,0,TW,TH);
  c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=2;for(let yy=0,row=0;yy<TH*.72;yy+=34,row++){c.beginPath();c.moveTo(0,yy);c.lineTo(TW,yy);c.stroke();for(let xx=row%2*30;xx<TW;xx+=60){c.beginPath();c.moveTo(xx,yy);c.lineTo(xx,yy+34);c.stroke()}}
@@ -805,7 +822,7 @@ document.addEventListener('pointerdown',e=>{const k=e.target.closest('#kbL .k,#v
  let ch=key==='enter'?'Enter':key==='bksp'||key==='tab'||key==='caps'?null:key;if(!ch)return;
  if(vShift&&ch.length===1&&ch!==' '){ch=SHL[ch]||ch.toUpperCase();vShift=false;$$('.k[data-k^=shift]').forEach(x=>x.classList.remove('sh'))}
  route({key:ch,preventDefault(){},getModifierState(){return false}})});
-document.addEventListener('click',e=>{audio();const t=e.target.closest('button,[data-act],#paused,#tpause');if(!t)return;
+document.addEventListener('click',e=>{audio();if(!e.target.closest('.hpl')){$('#pdrop').hidden=true;$('#pmenu').setAttribute('aria-expanded','false')}const t=e.target.closest('button,[data-act],#paused,#tpause');if(!t)return;
  if(t.id==='paused'){t.hidden=true;return}
  if(t.id==='tpause'){t.hidden=true;if(tw){tw.paused=false;tw.last=0}return}
  if(t.dataset.tower){const d=cur().tw[+t.dataset.tower]||0;return startFloor(+t.dataset.tower,d>=3?0:d)}
@@ -821,7 +838,8 @@ document.addEventListener('click',e=>{audio();const t=e.target.closest('button,[
  if(t.dataset.partner){const p=cur(),c=p.book[+t.dataset.partner];p.partner=c.n;c.fav=true;relI=-1;save();toast(c.n+' is your partner now.');return renderBook()}
  if(t.dataset.v&&t.closest('#nav'))return show(t.dataset.v);
  if(t.dataset.v2)return show(t.dataset.v2);
- if(t.dataset.p){S.cur=t.dataset.p;save();return show(view==='lesson'?'home':view)}
+ if(t.id==='pmenu'){const d=$('#pdrop');d.hidden=!d.hidden;$('#pf').hidden=true;t.setAttribute('aria-expanded',String(!d.hidden));return}
+ if(t.dataset.p){S.cur=t.dataset.p;$('#pdrop').hidden=true;save();return show(view==='lesson'?'home':view)}
  if(t.id==='addP'){$('#pf').hidden=false;$('#pn').focus();return}
  if(t.id==='apb')return togglePause();
  const a=t.dataset.act;
@@ -830,7 +848,8 @@ document.addEventListener('click',e=>{audio();const t=e.target.closest('button,[
  if(t.id==='oReset'||t.id==='oDel'){pend=t.id;$('#oMsg').textContent=t.id==='oReset'?`Erase all stars and creatures for ${cur().name}?`:`Remove ${cur().name} and all their progress?`;$('#oConf').hidden=false}
  if(t.id==='oNo')$('#oConf').hidden=true;
  if(t.id==='oYes'){const p=cur();if(pend==='oReset'){p.prog={};p.book=[];p.best=0;p.tw={};p.partner=null}else{S.players=S.players.filter(x=>x!==p);S.cur=S.players[0]?S.players[0].id:null}save();renderPlayers();renderSettings()}});
-$('#pf').addEventListener('submit',e=>{e.preventDefault();const n=$('#pn').value;if(!n.trim())return;addPlayer(n);$('#pn').value='';$('#pf').hidden=true;show(view==='lesson'?'home':view)});
+$('#wf').addEventListener('submit',e=>{e.preventDefault();const n=$('#wn').value.trim();if(!n){$('#wn').focus();return}addPlayer(n);$('#welc').hidden=true;show(view)});
+$('#pf').addEventListener('submit',e=>{e.preventDefault();const n=$('#pn').value;if(!n.trim())return;addPlayer(n);$('#pn').value='';$('#pf').hidden=true;$('#pdrop').hidden=true;show(view==='lesson'?'home':view)});
 $('#oPass').addEventListener('change',e=>{S.set.pass=+e.target.value;save()});
 for(const[id,k]of[['oKb','kb'],['oHands','hands'],['oSnd','sound']])$('#'+id).addEventListener('change',e=>{S.set[k]=e.target.checked?1:0;save()});
 document.addEventListener('input',e=>{if(e.target.id==='spdR'){$('#spdV').textContent=e.target.value}if(e.target.id==='bq'){S.bf.q=e.target.value;save();renderBook()}});
@@ -838,11 +857,11 @@ document.addEventListener('change',e=>{if(e.target.id==='bsort'){S.bf.sort=e.tar
 document.addEventListener('change',e=>{if(e.target.id==='spdR'){cur().spd=+e.target.value;save();renderTower()}});
 $('#oTap').addEventListener('change',e=>{S.set.tap=e.target.value;save();tapUI()});
 $('#oAll').addEventListener('change',e=>{const p=cur();if(p){p.all=e.target.checked;save()}});
-window.addEventListener('blur',()=>{if(view==='lesson'&&run&&run.started&&!run.done)$('#paused').hidden=false;if(view==='catch'&&game&&game.live&&!game.paused)togglePause();if(view==='tower'&&tw&&tw.ty){tw.paused=true;$('#tpause').hidden=false}});
+window.addEventListener('blur',()=>{if(view==='lesson'&&run&&run.started&&!run.done)$('#paused').hidden=false;if(view==='catch'&&game&&game.live&&!game.paused)togglePause();if(view==='tower'&&tw&&(tw.ty||tw.phase==='fight')){tw.paused=true;$('#tpause').hidden=false}});
 $('#tchart').innerHTML=`<p>A creature's element comes from the first letter of its name. The element sets its color, its special power, and who it is strong against.</p><ul>${Object.keys(ELS).map(k=>`<li>${chip(k)} letters <b>${ELS[k].l.toUpperCase().split('').join(' ')}</b>: beats ${chip(ELS[k].beats)}. ${ELS[k].pas}</li>`).join('')}</ul>
 <p><b>Super effective</b> hits do 50% more damage, and weak hits do a third less. Longer names have higher stats.</p>
-<p><b>Watch the monster.</b> Before each turn it shows what it is about to do:</p><ul><li><b>Gathering power</b>: next turn it SLAMS. Shield right before the slam.</li><li><b>Dizzy</b>: comes after a slam (Storm attacks can cause it too). It takes extra damage, and it is the only time an ultimate is not interrupted.</li><li><b>Hard shell</b>: attacks do much less damage. A good time to heal.</li><li><b>Glowing</b>: it is about to heal. Hit it hard to interrupt.</li></ul>
-<p>To cast, just start typing a spell: every ready spell's first key flashes. Big spells need a few turns of rest after you use them. In the Mossy Tower a coach tells you what to do. Higher towers only show what the monster is doing, so you have to plan for yourself.</p>`;
+<p><b>Watch the monster.</b> A bar under the warning drains as time runs out. When it empties, the monster acts, ready or not, so type fast and type right. It shows what it is about to do:</p><ul><li><b>Gathering power</b>: next it SLAMS. Shield before the slam bar runs out.</li><li><b>Dizzy</b>: comes after a slam (Storm attacks can cause it too). It takes extra damage, and it is the only time an ultimate is not interrupted.</li><li><b>Hard shell</b>: attacks do much less damage. A good time to heal.</li><li><b>Glowing</b>: it is about to heal. Hit it hard to interrupt.</li></ul>
+<p>To cast, just start typing a spell: every ready spell's first key flashes. You can cast as many spells as you can type before the monster acts. Spell power depends on accuracy. Big spells rest for a few monster moves after you use them. In the Mossy Tower a coach tells you what to do. Higher towers only show what the monster is doing, so you have to plan for yourself.</p>`;
 show('home');
 }
 </script>

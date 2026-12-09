@@ -658,12 +658,14 @@ const DS={open:['You step into {A} {r}.|The door opens to {A} {r}.|You walk into
  det:['{T} {v} on the walls.|{T} {v} on the floor.','{T} {v} along the cracked walls.|{T} {v} between the old stones.','{T} {v} across the weathered masonry.|Ancient {t} {v} throughout the shadowy chamber.'],
  atmo:['It is cold in here.|You hear a drip.|The air smells bad.|Your feet are wet.','A chilly breeze whistles past your ears.|Somewhere far above, water drips slowly.|The musty air smells like old socks.','An unsettling silence presses against your eardrums.|Mysterious footsteps echo from the twisting corridors.|Peculiar whispers ricochet unpredictably overhead.'],
  ext:['Your pet stays close.|A torch goes out.','Your partner stays close beside you.|A flickering torch suddenly sputters out.','Your loyal companion bristles with anticipation.|The torchlight wavers, then extinguishes completely.'],
- close:['Two eyes blink at you.|Something jumps out.','Two glowing eyes blink in the corner.|Something leaps out of the shadows.','Luminescent eyes materialize within the gloom.|A ferocious silhouette lunges unexpectedly forward.'],
+ close:['{EYES}|Something jumps out.','{EYES}|Something leaps out of the shadows.','{EYES}|A ferocious silhouette lunges unexpectedly forward.'],
  boss:['A big shadow fills the door.|The floor shakes. The boss is here.','A gigantic shadow fills the doorway.|The ground trembles. The boss has arrived.','A colossal silhouette obscures the entrance.|The foundations tremble violently. The guardian awakens.']};
 const VOC=['Easy words','Medium words','Hard words'],VXP=[1,1.5,2];
 const capsOK=p=>p&&(p.all||stars(p,18)>0),towersOpen=p=>p&&(p.all||stars(p,17)>0);
-function desc(t,f,caps,L){const W=TOWERS[t].wd,pk=k=>rnd(W[k][L].split('|')),one=k=>rnd(DS[k][L].split('|')),art=w=>(/^[aeiou]/.test(w)?'an ':'a ')+w;
- const fl=s=>s.replace('{A}',()=>art(pk('a'))).replace('{a}',()=>pk('a')).replace('{r}',()=>pk('r')).replace('{T}',()=>{const x=pk('t');return x[0].toUpperCase()+x.slice(1)}).replace('{t}',()=>pk('t')).replace('{v}',()=>pk('v'));
+const EYEL=[['One big eye blinks at you.','Two eyes blink at you.','Three eyes blink at you.'],['One glowing eye blinks in the corner.','Two glowing eyes blink in the corner.','Three glowing eyes blink in the corner.'],['A solitary luminescent eye materializes within the gloom.','Two luminescent eyes materialize within the gloom.','Three luminescent eyes materialize within the gloom.']];
+function eyesOf(seed){const R=mul(seed);for(let i=0;i<6;i++)R();return[1,2,2,2,3][R()*5|0]}
+function desc(t,f,caps,L,eyes=2){const W=TOWERS[t].wd,pk=k=>rnd(W[k][L].split('|')),one=k=>rnd(DS[k][L].split('|')),art=w=>(/^[aeiou]/.test(w)?'an ':'a ')+w;
+ const fl=s=>s.replace('{A}',()=>art(pk('a'))).replace('{a}',()=>pk('a')).replace('{r}',()=>pk('r')).replace('{T}',()=>{const x=pk('t');return x[0].toUpperCase()+x.slice(1)}).replace('{t}',()=>pk('t')).replace('{v}',()=>pk('v')).replace('{EYES}',()=>EYEL[L][eyes-1]);
  const s=[one('open'),rnd((W.det||DS.det)[L].split('|')),rnd((W.atmo||DS.atmo)[L].split('|'))];if(t>=2)s.push(one('ext'));s.push(one(f===2?'boss':'close'));const o=s.map(fl).join(' ');return caps?o:o.toLowerCase()}
 let tw=null,loopOn=false;
 const tcv=$('#tcv'),tcx=tcv.getContext('2d');let TW=0,TH=0;
@@ -689,7 +691,7 @@ function startFloor(t,f){const p=cur(),c=partner(p),st=stat(c),T=TOWERS[t],boss=
  tw={t,f,boss,c,st,w:Math.max(T.w,p.spd||0),el:elsOf(c)[0],els:elsOf(c),voc:p.vocab||0,phase:'ready',log:[],cd:[0,0,0,0,0],dealt:0,
   pet:{hp:st.hp,max:st.hp,sh:0},mon:{n:mn,el:mel,s:hashStr('m'+mn),lv:ML,max:Math.max(20,Math.round(st.atk*HT*FAC*(.92+Math.random()*.16))),atk:Math.max(3,Math.round(st.hp*PCT*FAC)),intent:'attack',burn:0,burnT:0,soak:false},
   ty:null,ph:0,hitP:0,hitM:0,paused:false,last:0};
- tw.text=desc(t,f,capsOK(p),tw.voc);tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm`:''}`;
+ tw.text=desc(t,f,capsOK(p),tw.voc,eyesOf(tw.mon.s));tw.mon.hp=tw.mon.max;renderTower();$('#ttl').textContent=`${T.n}, floor ${f+1}${boss?': boss':''}${tw.w>T.w?` at ${tw.w} wpm`:''}`;
  $('#tyt').textContent=tw.text;$('#tyb').style.width='100%';$('#tyh').textContent='';$('#tmsg').textContent='';$('#tint').hidden=true;
  msg(`Type the room description in ${Math.round(tw.text.length/5/tw.w*60)} seconds (${tw.w} words a minute). Whatever you get right becomes ${c.n}'s health for the fight.`);
  act('<div class="rowb" style="justify-content:start;margin-top:12px"><button class="btn go" data-act="tgo">Start (or press Space)</button></div>');hp()}
